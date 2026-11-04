@@ -20,8 +20,8 @@ No new licence is applied to third-party observations.
 This is a static site. Publish main from /(root) in GitHub Settings → Pages.
 The account's existing custom domain gives https://appel.co.uk/PO2_PAGES/.
 Scripts, libraries and fallback coastline assets are local. The proxy-group map
-uses Esri satellite imagery, ocean relief (GEBCO/NOAA) and terrain tiles over HTTPS;
-these backgrounds require an internet connection. The bundled coastline remains
+uses Esri ocean relief tiles (GEBCO/NOAA) over HTTPS; this background requires
+an internet connection. The bundled coastline remains
 available underneath the imagery. data.json lists UTF-8
 snapshot parts, which are joined before any data are displayed.
 

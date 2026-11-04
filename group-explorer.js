@@ -2,7 +2,7 @@
 let groupMap, groupMarkers, groupIndex = [], groupChoices = [], groupSelected = new Set();
 let groupId = 'elements', groupField = '', groupAxis = 'age', groupWindow = null;
 let groupPlotted = [], groupReady = false;
-let groupBaseLayers, groupBaseLayer, groupMapFramed = false;
+let groupMapFramed = false;
 const groupColors = ['#267a98','#d99039','#5a9b78','#8666ae','#bf6271','#5486c0'];
 const groupFieldKey = (field, unit) => JSON.stringify([field, unit]);
 const groupFinite = value => typeof value === 'number' && Number.isFinite(value);
@@ -103,21 +103,7 @@ function ensureGroupMap() {
   groupMap.getPane('group-coastline').style.zIndex=150;
   groupMap.getPane('group-coastline').style.pointerEvents='none';
   if (window.PO2_LAND) L.geoJSON(window.PO2_LAND,{pane:'group-coastline',interactive:false,style:{color:'#a0b4b5',weight:0.6,fillColor:'#e1e8df',fillOpacity:1}}).addTo(groupMap);
-  const tiles=(service,attribution,maxNativeZoom=12)=>L.tileLayer(`https://services.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`,{attribution,maxNativeZoom,maxZoom:12,noWrap:true});
-  const labels=()=>tiles('Reference/World_Boundaries_and_Places','Labels: Esri, HERE, Garmin, &copy; OpenStreetMap contributors');
-  groupBaseLayers={
-    satellite:L.layerGroup([tiles('World_Imagery','Imagery: Esri, Vantor, Earthstar Geographics, GIS User Community'),labels()]),
-    ocean:tiles('Ocean/World_Ocean_Base','Ocean relief: Esri, Garmin, GEBCO, NOAA NGDC',12),
-    terrain:L.layerGroup([tiles('World_Physical_Map','Terrain: Esri, US National Park Service',8),labels()])
-  };
-  const select=$('#group-basemap');
-  groupBaseLayer=groupBaseLayers[select.value] || groupBaseLayers.satellite;
-  groupBaseLayer.addTo(groupMap);
-  select.addEventListener('change',()=>{
-    groupMap.removeLayer(groupBaseLayer);
-    groupBaseLayer=groupBaseLayers[select.value];
-    groupBaseLayer.addTo(groupMap);
-  });
+  L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Ocean relief: Esri, Garmin, GEBCO, NOAA NGDC',maxNativeZoom:12,maxZoom:12,noWrap:true}).addTo(groupMap);
   groupMarkers=L.layerGroup().addTo(groupMap);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(groupMap);
 }
