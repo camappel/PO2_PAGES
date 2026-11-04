@@ -6,8 +6,11 @@ A public preview limited to **64PE406-E1** and its three linked studies:
 - Rush et al. (2019), https://doi.org/10.5194/bg-16-2467-2019
 - van Kemenade et al. (2023), https://doi.org/10.1016/j.gca.2023.06.018
 
-Select a border-defined proxy group, locate the core on the map and plot its
+Select a proxy group, locate the core on the map and plot its
 measurements against age or sample depth. Downloads contain only this core.
+The Ladderane biomarkers group is a focused subset of five existing fields from
+van Kemenade et al. (2023): four ladderane fatty acids and total ladderanes,
+with 48 observations per field. Original workbook groups are retained.
 Location evidence: https://doi.pangaea.de/10.1594/PANGAEA.923191
 
 No original Excel files, internal contributor fields or other cores are included.

@@ -1,4 +1,4 @@
-/* The atlas uses border-derived groups and registry-assigned sample rows. */
+/* The atlas uses border-derived groups, a ladderane subset and registry-assigned sample rows. */
 let groupMap, groupMarkers, groupIndex = [], groupChoices = [], groupSelected = new Set();
 let groupId = 'elements', groupField = '', groupAxis = 'age', groupWindow = null;
 let groupPlotted = [], groupReady = false;
@@ -6,6 +6,7 @@ let groupMapFramed = false;
 const groupColors = ['#267a98','#d99039','#5a9b78','#8666ae','#bf6271','#5486c0'];
 const groupFieldKey = (field, unit) => JSON.stringify([field, unit]);
 const groupFinite = value => typeof value === 'number' && Number.isFinite(value);
+const groupLadderaneFields = new Set(['C18-5_ladderane_FA','C18-3_ladderane_FA','C20-5_ladderane_FA','C20-3_ladderane_FA','Total_ladderane']);
 
 function groupPointSite(record, coreIndex) {
   return record.siteIds?.length === 1 ? record.siteIds[0] : record.coreSiteIds?.[coreIndex];
@@ -32,11 +33,15 @@ function initGroupExplorer() {
       for (const p of record.undatedSeries?.[field] || []) {
         add(groupPointSite(record,p[3]),{age:null,depth:p[0],value:p[1],row:p[2],core:record.coreLabels?.[p[3]] || record.core,ageRaw:null,error:p[4] ?? null});
       }
-      for (const [siteId,points] of bySite) groupIndex.push({groupId:id,field,unit:record.proxyUnits?.[field] || '',key:groupFieldKey(field,record.proxyUnits?.[field] || ''),site:sites.get(siteId),record,points});
+      for (const [siteId,points] of bySite) {
+        const entry={groupId:id,field,unit:record.proxyUnits?.[field] || '',key:groupFieldKey(field,record.proxyUnits?.[field] || ''),site:sites.get(siteId),record,points};
+        groupIndex.push(entry);
+        if (groupLadderaneFields.has(field)) groupIndex.push({...entry,groupId:'ladderanes'});
+      }
     }
   }
   const populated = new Set(groupIndex.map(entry => entry.groupId));
-  groupChoices = (dataset.borderGroups || []).filter(group => populated.has(group.id));
+  groupChoices = [...(dataset.borderGroups || []),{id:'ladderanes',label:'Ladderane biomarkers',description:'Ladderane fatty-acid measurements and total ladderanes'}].filter(group => populated.has(group.id));
   if (!populated.has(groupId)) groupId = groupChoices[0]?.id || '';
   $('#group-select').innerHTML = groupChoices.map(group => `<option value="${esc(group.id)}">${esc(group.label)}</option>`).join('');
   $('#group-select').value = groupId;
@@ -83,7 +88,7 @@ function refreshGroupExplorer(selectFirst=false) {
   if (!fields.has(groupField)) groupField='';
   $('#group-measurement').innerHTML='<option value="">All measurements in this group</option>'+[...fields].sort((a,b)=>b[1].count-a[1].count || a[1].field.localeCompare(b[1].field)).map(([key,item])=>`<option value="${esc(key)}">${esc(proxyLabel(item.field))} · ${esc(item.unit || 'unit not specified')}</option>`).join('');
   $('#group-measurement').value=groupField;
-  $('#group-description').textContent=`${group?.description || ''}. Groups follow the borders in each workbook; names describe the section headers.`;
+  $('#group-description').textContent=`${group?.description || ''}. ${groupId==='ladderanes'?'A focused view of the ladderane fields in the source workbook.':'Groups follow the borders in each workbook; names describe the section headers.'}`;
   $('#group-from').value='';$('#group-to').value='';
   const ids=new Set(groupAvailableEntries().map(entry=>entry.site.site_id));
   groupSelected=new Set([...groupSelected].filter(id=>ids.has(id)));
@@ -210,7 +215,7 @@ function renderGroupPlots() {
   }
   const sources=new Map(groupPlotted.map(entry=>[entry.record.id,entry]));
   $('#group-sources').innerHTML=[...sources.values()].map(entry=>{
-    const section=entry.record.borderSections?.find(section=>section.groupId===groupId && entry.record.fieldColumns?.[entry.field]>section.start && entry.record.fieldColumns?.[entry.field]<=section.end);
+    const section=entry.record.borderSections?.find(section=>section.groupId===(entry.record.fieldGroups?.[entry.field] || groupId) && entry.record.fieldColumns?.[entry.field]>section.start && entry.record.fieldColumns?.[entry.field]<=section.end);
     return `<article><strong>${esc(entry.record.file)}</strong><p>${esc(entry.record.reference || 'No reference entered in the source workbook.')}</p><small>Bordered section: ${esc(section?.columns || 'not recorded')} · ${esc(entry.record.borderSections?.length?'Workbook headers and unit row':'')}${sampleDepthWarning(entry.record)?` · ${esc(sampleDepthWarning(entry.record))}`:''}</small></article>`;
   }).join('');
 }
