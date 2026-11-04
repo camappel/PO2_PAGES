@@ -2,6 +2,7 @@
 let groupMap, groupMarkers, groupIndex = [], groupChoices = [], groupSelected = new Set();
 let groupId = 'elements', groupField = '', groupAxis = 'age', groupWindow = null;
 let groupPlotted = [], groupReady = false;
+let groupBaseLayers, groupBaseLayer, groupMapFramed = false;
 const groupColors = ['#267a98','#d99039','#5a9b78','#8666ae','#bf6271','#5486c0'];
 const groupFieldKey = (field, unit) => JSON.stringify([field, unit]);
 const groupFinite = value => typeof value === 'number' && Number.isFinite(value);
@@ -95,16 +96,34 @@ function refreshGroupExplorer(selectFirst=false) {
 }
 
 function ensureGroupMap() {
-  if (groupMap || !window.L || !window.PO2_LAND) return;
-  groupMap=L.map('group-map',{crs:L.CRS.EPSG4326,minZoom:0,maxZoom:7,scrollWheelZoom:false,maxBounds:[[-90,-210],[90,210]],maxBoundsViscosity:0.7}).setView([0,0],0);
-  L.geoJSON(window.PO2_LAND,{interactive:false,style:{color:'#a0b4b5',weight:0.6,fillColor:'#e1e8df',fillOpacity:1}}).addTo(groupMap);
+  if (groupMap || !window.L) return;
+  groupMap=L.map('group-map',{minZoom:2,maxZoom:12,scrollWheelZoom:false,maxBounds:[[-85,-180],[85,180]],maxBoundsViscosity:0.7}).setView([33,29],5);
+  // Keep the bundled coastline underneath the tiles as a network-independent fallback.
+  groupMap.createPane('group-coastline');
+  groupMap.getPane('group-coastline').style.zIndex=150;
+  groupMap.getPane('group-coastline').style.pointerEvents='none';
+  if (window.PO2_LAND) L.geoJSON(window.PO2_LAND,{pane:'group-coastline',interactive:false,style:{color:'#a0b4b5',weight:0.6,fillColor:'#e1e8df',fillOpacity:1}}).addTo(groupMap);
+  const tiles=(service,attribution,maxNativeZoom=12)=>L.tileLayer(`https://services.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`,{attribution,maxNativeZoom,maxZoom:12,noWrap:true});
+  const labels=()=>tiles('Reference/World_Boundaries_and_Places','Labels: Esri, HERE, Garmin, &copy; OpenStreetMap contributors');
+  groupBaseLayers={
+    satellite:L.layerGroup([tiles('World_Imagery','Imagery: Esri, Vantor, Earthstar Geographics, GIS User Community'),labels()]),
+    ocean:tiles('Ocean/World_Ocean_Base','Ocean relief: Esri, Garmin, GEBCO, NOAA NGDC',12),
+    terrain:L.layerGroup([tiles('World_Physical_Map','Terrain: Esri, US National Park Service',8),labels()])
+  };
+  const select=$('#group-basemap');
+  groupBaseLayer=groupBaseLayers[select.value] || groupBaseLayers.satellite;
+  groupBaseLayer.addTo(groupMap);
+  select.addEventListener('change',()=>{
+    groupMap.removeLayer(groupBaseLayer);
+    groupBaseLayer=groupBaseLayers[select.value];
+    groupBaseLayer.addTo(groupMap);
+  });
   groupMarkers=L.layerGroup().addTo(groupMap);
-  groupMap.attributionControl.addAttribution('<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>');
-  groupMap.fitBounds([[-70,-180],[80,180]]);
+  L.control.scale({imperial:false,position:'bottomleft'}).addTo(groupMap);
 }
 function groupViewShown() {
   if (!groupReady) return;
-  requestAnimationFrame(()=>{ensureGroupMap();groupMap?.invalidateSize();renderGroupMap();document.querySelectorAll('#group-plots .group-plot').forEach(node=>window.Plotly?.Plots.resize(node));});
+  requestAnimationFrame(()=>{ensureGroupMap();groupMap?.invalidateSize();renderGroupMap();if (groupMap && !groupMapFramed) {fitGroupMap();groupMapFramed=true;}document.querySelectorAll('#group-plots .group-plot').forEach(node=>window.Plotly?.Plots.resize(node));});
 }
 function toggleGroupSite(id) {
   if (groupSelected.has(id)) groupSelected.delete(id);else groupSelected.add(id);
@@ -133,8 +152,8 @@ function renderGroupMap() {
   }
   for (const sites of positions.values()) {
     const selected=sites.some(site=>groupSelected.has(site.site_id));
-    const marker=L.circleMarker([sites[0].latitude,sites[0].longitude],{radius:selected?8:5.5,color:selected?'#8d4e11':'#15566e',weight:1.5,fillColor:selected?'#eca749':'#3b9bad',fillOpacity:0.9}).addTo(groupMarkers);
-    marker.bindTooltip(sites.map(site=>esc(site.canonical_label)).join('<br>'));
+    const marker=L.circleMarker([sites[0].latitude,sites[0].longitude],{radius:selected?8:5.5,color:'#fff',weight:2.5,fillColor:selected?'#eca749':'#3b9bad',fillOpacity:1,className:'group-core-marker'}).addTo(groupMarkers);
+    marker.bindTooltip(sites.map(site=>esc(site.canonical_label)).join('<br>'),{permanent:selected,direction:'right',offset:[11,0],className:'group-core-label'});
     const popup=document.createElement('div');popup.className='group-map-popup';
     popup.innerHTML=sites.map(site=>`<strong>${esc(site.canonical_label)}</strong><small>${esc(statusLabel(site.location_status))}${site.water_depth_m==null?'':` · ${fmt(site.water_depth_m)} m water depth`}</small><button type="button" data-map-site="${esc(site.site_id)}">${groupSelected.has(site.site_id)?'Remove from plots':'Add to plots'}</button>`).join('');
     popup.querySelectorAll('[data-map-site]').forEach(button=>button.addEventListener('click',()=>toggleGroupSite(button.dataset.mapSite)));
@@ -145,8 +164,8 @@ function renderGroupMap() {
 function fitGroupMap() {
   ensureGroupMap();
   const located=groupVisibleSites().filter(item=>groupHasLocation(item.site));
-  if (located.length) groupMap?.fitBounds(L.latLngBounds(located.map(({site})=>[site.latitude,site.longitude])),{padding:[30,30],maxZoom:4});
-  else groupMap?.fitBounds([[-70,-180],[80,180]]);
+  if (located.length) groupMap?.fitBounds(L.latLngBounds(located.map(({site})=>[site.latitude,site.longitude])),{padding:[40,40],maxZoom:5});
+  else groupMap?.fitBounds([[-60,-160],[75,160]]);
 }
 
 function groupFilteredPoints(entry) {

@@ -6,7 +6,7 @@
   <meta name="description" content="PO2 proxy collection explorer — a public preview of core 64PE406-E1 and its three linked studies.">
   <title>64PE406-E1 · PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=proxy-groups-2">
+  <link rel="stylesheet" href="./styles.css?v=ocean-map-1">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
@@ -54,7 +54,7 @@
         </div>
         <p id="group-description" class="group-description"></p>
         <div class="group-atlas">
-          <article class="panel group-map-panel"><div class="panel-heading"><div><h3>Cores with available data</h3><p id="group-counts" aria-live="polite"></p></div><button id="group-fit" class="text-button">Fit cores</button></div><div id="group-map" role="region" aria-label="Interactive map of cores with data for the selected proxy group"></div><div class="group-map-key"><span><i></i> Available core</span><span><i class="chosen"></i> Selected for plots</span><span>Click a core to select it. Drag to pan; use + / − to zoom.</span></div></article>
+          <article class="panel group-map-panel"><div class="panel-heading"><div><h3>Cores with available data</h3><p id="group-counts" aria-live="polite"></p></div><div class="group-map-actions"><label>Map view<select id="group-basemap" aria-label="Map background"><option value="satellite">Satellite</option><option value="ocean">Ocean relief</option><option value="terrain">Terrain</option></select></label><button id="group-fit" class="text-button">Fit cores</button></div></div><div id="group-map" role="region" aria-label="Interactive map of cores with data for the selected proxy group"></div><div class="group-map-key"><span><i></i> Available core</span><span><i class="chosen"></i> Selected for plots</span><span>Click a core to select it. Drag to pan; use + / − to zoom.</span></div></article>
           <article class="panel group-list-panel"><div class="panel-heading"><div><h3>Choose cores</h3><p id="group-selection-count" aria-live="polite"></p></div><button id="group-clear" class="text-button">Clear selection</button></div><input id="group-search" class="search" type="search" aria-label="Search cores in proxy group" placeholder="Search cores or studies"><div id="group-core-list" class="group-core-list"></div><p class="group-list-note">Cores without sourced coordinates stay available here. Map positions retain the registry’s location and review status.</p></article>
         </div>
         <article class="panel group-range-panel"><div class="group-measurement-heading"><div><h3>Selected measurements</h3><p id="group-plot-summary" aria-live="polite"></p></div><label class="group-axis-control">Plot against<select id="group-axis" aria-label="Plot horizontal axis"><option value="age">Age (ka BP)</option><option value="depth">Sample depth</option></select></label></div><div class="group-range"><span id="group-range-label">Age range (ka BP)</span><label>From <input id="group-from" type="number" step="any" aria-label="Plot range start" placeholder="Full"></label><label>To <input id="group-to" type="number" step="any" aria-label="Plot range end" placeholder="Full"></label><button id="group-range-apply" class="text-button">Apply</button><button id="group-range-reset" class="text-button">Reset</button></div><p id="group-range-note"></p></article>
@@ -119,7 +119,7 @@
   <script src="./vendor/leaflet.js"></script>
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
-  <script src="./group-explorer.js"></script>
+  <script src="./group-explorer.js?v=ocean-map-1"></script>
   <script src="./app.js?v=proxy-groups-2"></script>
 </body>
 </html>
