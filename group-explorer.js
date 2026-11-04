@@ -1,4 +1,4 @@
-/* The atlas uses border-derived groups, a ladderane subset and registry-assigned sample rows. */
+/* The atlas uses source groups and registry-assigned sample rows. */
 let groupMap, groupMarkers, groupIndex = [], groupChoices = [], groupSelected = new Set();
 let groupId = 'elements', groupField = '', groupAxis = 'age', groupWindow = null;
 let groupPlotted = [], groupReady = false;
@@ -6,7 +6,6 @@ let groupMapFramed = false;
 const groupColors = ['#267a98','#d99039','#5a9b78','#8666ae','#bf6271','#5486c0'];
 const groupFieldKey = (field, unit) => JSON.stringify([field, unit]);
 const groupFinite = value => typeof value === 'number' && Number.isFinite(value);
-const groupLadderaneFields = new Set(['C18-5_ladderane_FA','C18-3_ladderane_FA','C20-5_ladderane_FA','C20-3_ladderane_FA','Total_ladderane']);
 
 function groupPointSite(record, coreIndex) {
   return record.siteIds?.length === 1 ? record.siteIds[0] : record.coreSiteIds?.[coreIndex];
@@ -36,12 +35,11 @@ function initGroupExplorer() {
       for (const [siteId,points] of bySite) {
         const entry={groupId:id,field,unit:record.proxyUnits?.[field] || '',key:groupFieldKey(field,record.proxyUnits?.[field] || ''),site:sites.get(siteId),record,points};
         groupIndex.push(entry);
-        if (groupLadderaneFields.has(field)) groupIndex.push({...entry,groupId:'ladderanes'});
       }
     }
   }
   const populated = new Set(groupIndex.map(entry => entry.groupId));
-  groupChoices = [...(dataset.borderGroups || []),{id:'ladderanes',label:'Ladderane biomarkers',description:'Ladderane fatty-acid measurements and total ladderanes'}].filter(group => populated.has(group.id));
+  groupChoices = (dataset.borderGroups || []).filter(group => populated.has(group.id));
   if (!populated.has(groupId)) groupId = groupChoices[0]?.id || '';
   $('#group-select').innerHTML = groupChoices.map(group => `<option value="${esc(group.id)}">${esc(group.label)}</option>`).join('');
   $('#group-select').value = groupId;
@@ -88,7 +86,7 @@ function refreshGroupExplorer(selectFirst=false) {
   if (!fields.has(groupField)) groupField='';
   $('#group-measurement').innerHTML='<option value="">All measurements in this group</option>'+[...fields].sort((a,b)=>b[1].count-a[1].count || a[1].field.localeCompare(b[1].field)).map(([key,item])=>`<option value="${esc(key)}">${esc(proxyLabel(item.field))} · ${esc(item.unit || 'unit not specified')}</option>`).join('');
   $('#group-measurement').value=groupField;
-  $('#group-description').textContent=`${group?.description || ''}. ${groupId==='ladderanes'?'A focused view of the ladderane fields in the source workbook.':'Groups follow the borders in each workbook; names describe the section headers.'}`;
+  $('#group-description').textContent=`${group?.description || ''}. Workbook groups follow their section borders; the additional archive record is grouped by its element fields.`;
   $('#group-from').value='';$('#group-to').value='';
   const ids=new Set(groupAvailableEntries().map(entry=>entry.site.site_id));
   groupSelected=new Set([...groupSelected].filter(id=>ids.has(id)));
@@ -144,7 +142,7 @@ function renderGroupMap() {
   for (const sites of positions.values()) {
     const selected=sites.some(site=>groupSelected.has(site.site_id));
     const marker=L.circleMarker([sites[0].latitude,sites[0].longitude],{radius:selected?8:5.5,color:'#fff',weight:2.5,fillColor:selected?'#eca749':'#3b9bad',fillOpacity:1,className:'group-core-marker'}).addTo(groupMarkers);
-    marker.bindTooltip(sites.map(site=>esc(site.canonical_label)).join('<br>'),{permanent:selected,direction:'right',offset:[11,0],className:'group-core-label'});
+    marker.bindTooltip(sites.map(site=>esc(site.canonical_label)).join('<br>'),{permanent:selected,direction:'auto',className:'group-core-label'});
     const popup=document.createElement('div');popup.className='group-map-popup';
     popup.innerHTML=sites.map(site=>`<strong>${esc(site.canonical_label)}</strong><small>${esc(statusLabel(site.location_status))}${site.water_depth_m==null?'':` · ${fmt(site.water_depth_m)} m water depth`}</small><button type="button" data-map-site="${esc(site.site_id)}">${groupSelected.has(site.site_id)?'Remove from plots':'Add to plots'}</button>`).join('');
     popup.querySelectorAll('[data-map-site]').forEach(button=>button.addEventListener('click',()=>toggleGroupSite(button.dataset.mapSite)));
@@ -167,7 +165,7 @@ function renderGroupPlots() {
   if (window.Plotly) container.querySelectorAll('.group-plot').forEach(node=>Plotly.purge(node));
   container.innerHTML='';groupPlotted=[];
   $('#group-sources').innerHTML='';
-  $('#group-observation').textContent='Select a point to see its workbook row and sample details.';
+  $('#group-observation').textContent='Select a point to see its source row and sample details.';
   const selected=groupAvailableEntries().filter(entry=>groupSelected.has(entry.site.site_id));
   const facets=new Map();
   for (const entry of selected) {
@@ -207,7 +205,7 @@ function renderGroupPlots() {
       Plotly.newPlot(node,traces,layout,{responsive:true,displaylogo:false,modeBarButtonsToRemove:['lasso2d','select2d'],toImageButtonOptions:{filename:`PO2-${first.field}`,format:'png',scale:2}});
       node.on('plotly_click',event=>{
         const p=event.points[0],details=p.customdata;
-        $('#group-observation').innerHTML=`<strong>${details[2]}</strong> · ${details[0]} · workbook row ${esc(details[1])} · ${esc(first.field)} = ${esc(p.y)} ${esc(first.unit)} · age ${details[3]==null?'unavailable':esc(details[3])+' ka BP'} · sample depth ${details[4]==null?'unavailable':esc(details[4])+' '+details[5]}`;
+        $('#group-observation').innerHTML=`<strong>${details[2]}</strong> · ${details[0]} · source row ${esc(details[1])} · ${esc(first.field)} = ${esc(p.y)} ${esc(first.unit)} · age ${details[3]==null?'unavailable':esc(details[3])+' ka BP'} · sample depth ${details[4]==null?'unavailable':esc(details[4])+' '+details[5]}`;
       });
     } else node.textContent='The chart library is unavailable. You can still download the selected observations.';
     const uncertainty=[...new Set(entries.map(entry=>entry.record.proxyErrors?.[entry.field]?.unit).filter(Boolean))];
@@ -216,12 +214,12 @@ function renderGroupPlots() {
   const sources=new Map(groupPlotted.map(entry=>[entry.record.id,entry]));
   $('#group-sources').innerHTML=[...sources.values()].map(entry=>{
     const section=entry.record.borderSections?.find(section=>section.groupId===(entry.record.fieldGroups?.[entry.field] || groupId) && entry.record.fieldColumns?.[entry.field]>section.start && entry.record.fieldColumns?.[entry.field]<=section.end);
-    return `<article><strong>${esc(entry.record.file)}</strong><p>${esc(entry.record.reference || 'No reference entered in the source workbook.')}</p><small>Bordered section: ${esc(section?.columns || 'not recorded')} · ${esc(entry.record.borderSections?.length?'Workbook headers and unit row':'')}${sampleDepthWarning(entry.record)?` · ${esc(sampleDepthWarning(entry.record))}`:''}</small></article>`;
+    return `<article><strong>${esc(entry.record.file)}</strong><p>${esc(entry.record.reference || 'No reference entered in the source file.')}</p><small>${entry.record.sourceNote?esc(entry.record.sourceNote):`Bordered section: ${esc(section?.columns || 'not recorded')} · ${esc(entry.record.borderSections?.length?'Workbook headers and unit row':'')}`}${sampleDepthWarning(entry.record)?` · ${esc(sampleDepthWarning(entry.record))}`:''}</small></article>`;
   }).join('');
 }
 
 function downloadGroupObservations() {
-  const headers=['proxy_group','core','site_id','source_workbook','sheet_row','source_column','field','unit','value','reported_error','error_definition','age_ka_BP','source_age','source_age_unit','sample_depth','sample_depth_unit','reference'];
+  const headers=['proxy_group','core','site_id','source_workbook','source_row','source_column','field','unit','value','reported_error','error_definition','age_ka_BP','source_age','source_age_unit','sample_depth','sample_depth_unit','reference'];
   const rows=[];
   for (const entry of groupPlotted) for (const point of entry.points) rows.push([groupChoices.find(group=>group.id===entry.groupId)?.label,point.core,entry.site.site_id,entry.record.file,point.row,entry.record.fieldColumns?.[entry.field],entry.field,entry.unit,point.value,point.error,entry.record.proxyErrors?.[entry.field]?.unit,point.age,point.ageRaw,entry.record.ageUnit,point.depth,entry.record.depthUnit,entry.record.reference]);
   const cell=value=>{let text=String(value??'');if (/^[=+@\t\r]/.test(text)) text="'"+text;return '"'+text.replaceAll('"','""')+'"';};

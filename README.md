@@ -1,17 +1,26 @@
-# PO2 Proxy Explorer: 64PE406-E1
+# PO2 Proxy Explorer: two-core preview
 
-A public preview limited to **64PE406-E1** and its three linked studies:
+A public preview of **64PE406-E1** and **DSDP-90-593**. The first core retains its three linked studies:
 
 - Hennekam et al. (2020), https://doi.org/10.1029/2020GL089183
 - Rush et al. (2019), https://doi.org/10.5194/bg-16-2467-2019
 - van Kemenade et al. (2023), https://doi.org/10.1016/j.gca.2023.06.018
 
-Select a proxy group, locate the core on the map and plot its
-measurements against age or sample depth. Downloads contain only this core.
-The Ladderane biomarkers group is a focused subset of five existing fields from
-van Kemenade et al. (2023): four ladderane fatty acids and total ladderanes,
-with 48 observations per field. Original workbook groups are retained.
-Location evidence: https://doi.pangaea.de/10.1594/PANGAEA.923191
+DSDP-90-593 adds 24 samples with U, Re and Th from the public Durand (2016)
+archive: https://doi.pangaea.de/10.1594/PANGAEA.864666, related to Durand et al.
+(2018), https://doi.org/10.1016/j.epsl.2018.03.036. Only archive event 90-593 is
+included. Its data retain the archive's CC BY 3.0 licence and attribution.
+U and Th are expressed as ug/g, equivalent to mg/kg. Re is converted from mg/kg
+to ng/g by multiplying by 1,000. Ages retain ka BP. The additional record and
+its source metadata are in data/core-dsdp-90-593.json, referenced by data.json.
+
+Select Elements & enrichment factors to see both locations, select either or
+both cores, and compare U in the same units. Downloads include selected cores.
+The additional ladderane grouping has been removed; the original workbook
+groups and measurements are retained.
+
+Location evidence: https://doi.pangaea.de/10.1594/PANGAEA.923191 and
+https://doi.pangaea.de/10.1594/PANGAEA.864666.
 
 No original Excel files, internal contributor fields or other cores are included.
 The complete dashboard remains separate. Data retain source units, workbook
@@ -28,6 +37,7 @@ an internet connection. The bundled coastline remains
 available underneath the imagery. data.json lists UTF-8
 snapshot parts, which are joined before any data are displayed.
 
-The private project's scripts/export_github_pages.py exports this explicit
-core and study allowlist. Changing publication scope requires explicit approval.
+The private project's scripts/export_github_pages.py exports the original
+64PE406-E1 snapshot. This public site adds only the explicitly requested second
+core through data.json; subsequent exports should preserve that addition.
 The exporter itself does not push or enable hosting.

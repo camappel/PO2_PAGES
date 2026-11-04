@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PO2 proxy collection explorer — a public preview of core 64PE406-E1 and its three linked studies.">
-  <title>64PE406-E1 · PO2 Proxy Explorer</title>
+  <meta name="description" content="PO2 proxy collection explorer — a public preview comparing sediment records 64PE406-E1 and DSDP-90-593.">
+  <title>Two cores · PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css?v=ocean-map-2">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>64PE406-E1 preview</small></span></div>
-    <span class="top-status"><i></i> Public preview · 64PE406-E1 only</span>
+    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>Two-core preview</small></span></div>
+    <span class="top-status"><i></i> Public preview · Two cores</span>
   </header>
   <div class="shell">
     <aside class="sidebar">
@@ -27,20 +27,20 @@
         <button class="nav-item" data-view="compare"><span class="nav-icon">⇄</span> Compare records</button>
         <button class="nav-item" data-view="methods"><span class="nav-icon">≡</span> Data &amp; methods</button>
       </nav>
-      <div class="sidebar-note"><strong>Built from the PO2 workbooks</strong><p>Each source workbook stays traceable to its core and reference. Values shown here are provisional.</p></div>
+      <div class="sidebar-note"><strong>Built from PO2 source records</strong><p>Each source record stays traceable to its core and reference. Values shown here are provisional.</p></div>
     </aside>
     <main>
       <section class="hero">
-        <div><p class="eyebrow">PO2 · OCEAN DEOXYGENATION &amp; REOXYGENATION</p><h1>Explore core 64PE406-E1.</h1><p class="hero-copy">A public preview of three studies from one Eastern Mediterranean sediment core. Choose a proxy group, find the core on the map, and explore its measurements through time.</p></div>
+        <div><p class="eyebrow">PO2 · OCEAN DEOXYGENATION &amp; REOXYGENATION</p><h1>Explore two sediment records.</h1><p class="hero-copy">Compare 64PE406-E1 in the Eastern Mediterranean with DSDP-90-593 in the Tasman Sea. Choose a proxy group, select cores on the map, and compare their measurements through time.</p></div>
         <div class="hero-art" aria-hidden="true"><div class="wave wave-1"></div><div class="wave wave-2"></div><div class="wave wave-3"></div><div class="hero-orb"></div></div>
       </section>
       <div id="loading" class="loading">Reading the PO2 source snapshot…</div>
       <section id="overview" class="view active" hidden>
         <div class="section-head"><div><p class="eyebrow dark">COLLECTION AT A GLANCE</p><h2>What has been compiled?</h2></div><span class="section-tag">Workbook snapshot</span></div>
         <div id="metrics" class="metrics"></div>
-        <article class="profile-start"><div><p class="eyebrow dark">NEW TO THE COLLECTION?</p><h3>Meet the core behind these measurements</h3><p>Start with a core profile: the sediment, the samples, the study and the measurements.</p></div><a class="primary-button" href="#profile/PO2-C7AACAECB6">Meet core 64PE406-E1 →</a></article>
+        <article class="profile-start"><div><p class="eyebrow dark">NEW TO THE COLLECTION?</p><h3>Meet the cores behind these measurements</h3><p>Start with a core profile: the sediment, the samples, the study and the measurements.</p></div><a class="primary-button" href="#profile/PO2-C7AACAECB6">Meet core 64PE406-E1 →</a></article>
         <div class="grid-two">
-          <article class="panel"><div class="panel-heading"><div><h3>Proxy coverage</h3><p>Number of source workbooks containing each measurement</p></div></div><div id="proxy-chart" class="bar-chart"></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Proxy coverage</h3><p>Number of source records containing each measurement</p></div></div><div id="proxy-chart" class="bar-chart"></div></article>
           <article class="panel"><div class="panel-heading"><div><h3>Age coverage</h3><p>Dated rows by 10 kyr interval; over 200 ka grouped</p></div></div><div id="age-chart" class="age-chart"></div></article>
         </div>
         <article class="panel coverage-panel"><div class="panel-heading"><div><h3>Source records</h3><p>Search the compiled core/reference workbooks</p></div><input id="record-search" class="search" type="search" placeholder="Search core or source file" aria-label="Search source records"></div><div class="table-wrap"><table><thead><tr><th>Core / source</th><th>Dated rows</th><th>Age span</th><th>Measured proxies</th><th></th></tr></thead><tbody id="record-rows"></tbody></table></div><div id="record-count" class="table-footer"></div></article>
@@ -59,8 +59,8 @@
         </div>
         <article class="panel group-range-panel"><div class="group-measurement-heading"><div><h3>Selected measurements</h3><p id="group-plot-summary" aria-live="polite"></p></div><label class="group-axis-control">Plot against<select id="group-axis" aria-label="Plot horizontal axis"><option value="age">Age (ka BP)</option><option value="depth">Sample depth</option></select></label></div><div class="group-range"><span id="group-range-label">Age range (ka BP)</span><label>From <input id="group-from" type="number" step="any" aria-label="Plot range start" placeholder="Full"></label><label>To <input id="group-to" type="number" step="any" aria-label="Plot range end" placeholder="Full"></label><button id="group-range-apply" class="text-button">Apply</button><button id="group-range-reset" class="text-button">Reset</button></div><p id="group-range-note"></p></article>
         <div id="group-plots" class="group-plots"></div>
-        <div id="group-observation" class="group-observation" aria-live="polite">Select a point to see its workbook row and sample details.</div>
-        <details class="panel group-source-panel"><summary>Source workbooks and border sections</summary><div id="group-sources"></div></details>
+        <div id="group-observation" class="group-observation" aria-live="polite">Select a point to see its source row and sample details.</div>
+        <details class="panel group-source-panel"><summary>Source records and border sections</summary><div id="group-sources"></div></details>
         <p class="group-method-note">Each plot uses one measurement and unit. Ages and sample depths are reported by the source studies; age models have not been aligned. Proxy values are shown as measured, including source-labelled oxygen estimates.</p>
       </section>
       <section id="profiles" class="view" hidden>
@@ -78,7 +78,7 @@
         <div class="inspector-layout">
           <div class="inspector-charts">
             <article class="panel inspector-chart-panel"><div class="panel-heading"><div><h3>Age and sample depth</h3><p id="inspector-depth-subtitle">Sample depths recorded by each study</p></div></div><div id="inspector-depth-chart" class="inspector-chart"></div><p id="inspector-depth-total" class="chart-count"></p></article>
-            <article class="panel inspector-chart-panel"><div class="panel-heading"><div><h3 id="inspector-field-title">Measurements through time</h3><p id="inspector-field-subtitle"></p></div><label class="inspector-field-label">Field<select id="inspector-field" aria-label="Choose measurement field"></select></label></div><div class="age-range"><label>Age from <input id="inspector-age-min" type="number" min="0" step="any" value="0"> ka BP</label><label>to <input id="inspector-age-max" type="number" min="0" step="any" value="50"> ka BP</label><button id="inspector-age-apply" class="text-button">Apply</button><span id="inspector-age-note"></span></div><div id="inspector-field-chart" class="inspector-chart"></div><p id="inspector-render-total" class="chart-count"></p><div id="inspector-point-detail" class="point-detail" aria-live="polite">Select a plotted point to see its workbook row and sample details.</div></article>
+            <article class="panel inspector-chart-panel"><div class="panel-heading"><div><h3 id="inspector-field-title">Measurements through time</h3><p id="inspector-field-subtitle"></p></div><label class="inspector-field-label">Field<select id="inspector-field" aria-label="Choose measurement field"></select></label></div><div class="age-range"><label>Age from <input id="inspector-age-min" type="number" min="0" step="any" value="0"> ka BP</label><label>to <input id="inspector-age-max" type="number" min="0" step="any" value="50"> ka BP</label><button id="inspector-age-apply" class="text-button">Apply</button><span id="inspector-age-note"></span></div><div id="inspector-field-chart" class="inspector-chart"></div><p id="inspector-render-total" class="chart-count"></p><div id="inspector-point-detail" class="point-detail" aria-live="polite">Select a plotted point to see its source row and sample details.</div></article>
             <article class="panel inspector-sources"><div class="panel-heading"><div><h3>Studies linked to this site</h3><p>Turn sources on or off to focus the plots.</p></div></div><div id="inspector-studies" class="study-list"></div></article>
           </div>
           <aside class="panel inspector-notes"><p class="eyebrow dark">HOW TO READ THIS VIEW</p><h3>Observed measurements</h3><p>Dots are values recorded in the workbooks. No values are interpolated between samples. Hover over or select a dot for its source and sample details.</p><p>Both plots use the ages supplied by each study, shown here in ka BP. Age models have not yet been reviewed or aligned. Sample depth is the distance into the core, not the water depth at the seafloor.</p><p>Different fields have different units and meanings. Oxygen-labelled workbook fields are shown as the source reports them; metals, isotopes, assemblages and other proxies are not automatically converted to dissolved oxygen.</p><div class="callout"><span>ℹ</span><p>Study interpretation, calibration and uncertainty still need a reviewed proxy dictionary and age-model review.</p></div><div id="inspector-location" class="inspector-location"></div></aside>
@@ -86,7 +86,7 @@
       </section>
       <section id="registry" class="view" hidden>
         <div class="section-head"><div><p class="eyebrow dark">CORE IDENTITIES &amp; LOCATION EVIDENCE</p><h2>Site registry</h2></div><button id="registry-download" class="download-button">Download registry CSV</button></div>
-        <p class="intro">Canonical entries connect original core labels to source workbooks. Archive matches have cited coordinates; curator sign-off is still pending. A drilling site can include several holes.</p>
+        <p class="intro">Canonical entries connect original core labels to source records. Archive matches have cited coordinates; curator sign-off is still pending. A drilling site can include several holes.</p>
         <div id="registry-metrics" class="metrics"></div>
         <div class="registry-controls"><input id="site-search" class="search" type="search" placeholder="Search core, alias, basin or source" aria-label="Search site registry"><label>Show <select id="site-status" aria-label="Filter site registry"><option value="all">All entries</option><option value="located">Archive locations</option><option value="missing">Missing locations</option><option value="review">Identity needs review</option></select></label></div>
         <article class="panel"><div class="table-wrap"><table><thead><tr><th>Canonical entry / aliases</th><th>Location</th><th>Water depth</th><th>Review status</th><th>Sources</th><th></th></tr></thead><tbody id="site-rows"></tbody></table></div><div id="site-count" class="table-footer"></div></article>
@@ -111,15 +111,15 @@
       </section>
       <section id="methods" class="view" hidden>
         <div class="section-head"><div><p class="eyebrow dark">DATA &amp; METHODS</p><h2>How to read this prototype</h2></div></div>
-        <div class="grid-two method-grid"><article class="panel prose"><h3>What is included</h3><p>Source records come from the workbooks in the project’s <em>Proxy files</em> folder. The dashboard reads the <em>Data Collection</em> sheet, its header row, unit row, core ID, first reference, age and numeric measurement columns.</p><p>Each workbook remains a separate source record, even when several files describe the same core. The name of the original workbook is shown throughout.</p></article><article class="panel prose"><h3>Interpretation rules</h3><p>Age values labelled years before present are displayed as thousands of years before present (ka BP). Blank values and text “NaN” are excluded from charts. Each measurement retains the unit written in its workbook.</p><p>Coverage counts describe compiled files and measurements, not independent oxygen reconstructions or complete global sampling.</p></article><article class="panel prose"><h3>Profiles, registry and next review</h3><p>Core profiles explain each registry entry using its identity, cited location evidence and linked workbooks. This public preview includes only 64PE406-E1 and its three linked studies. Missing information and curator review remain explicit.</p><p>Workbooks containing several cores have their scope flagged; their combined charts are not individual-core series. Missing locations, ambiguous identities, a reviewed proxy dictionary and age-model status remain the next review work.</p></article><article class="panel prose"><h3>Review status</h3><p id="quality-summary">Loading quality summary…</p><p>This public preview is limited to core 64PE406-E1. The source workbooks remain the authority for values, references and caveats.</p></article></div>
+        <div class="grid-two method-grid"><article class="panel prose"><h3>What is included</h3><p>Source records come from the workbooks in the project’s <em>Proxy files</em> folder and the cited PANGAEA archive for DSDP-90-593. The dashboard reads the <em>Data Collection</em> sheet, its header row, unit row, core ID, first reference, age and numeric measurement columns.</p><p>Each workbook remains a separate source record, even when several files describe the same core. The name of the original workbook is shown throughout.</p></article><article class="panel prose"><h3>Interpretation rules</h3><p>Age values labelled years before present are displayed as thousands of years before present (ka BP). Blank values and text “NaN” are excluded from charts. Workbook measurements retain their units. For DSDP-90-593, U and Th are expressed as ug/g (equivalent to mg/kg), and Re is converted from mg/kg to ng/g; the source and conversion are documented below the plots.</p><p>Coverage counts describe compiled files and measurements, not independent oxygen reconstructions or complete global sampling.</p></article><article class="panel prose"><h3>Profiles, registry and next review</h3><p>Core profiles explain each registry entry using its identity, cited location evidence and linked workbooks. This public preview includes 64PE406-E1 and DSDP-90-593, with four linked source records. Missing information and curator review remain explicit.</p><p>Workbooks containing several cores have their scope flagged; their combined charts are not individual-core series. Missing locations, ambiguous identities, a reviewed proxy dictionary and age-model status remain the next review work.</p></article><article class="panel prose"><h3>Review status</h3><p id="quality-summary">Loading quality summary…</p><p>This public preview contains two sediment records: 64PE406-E1 and DSDP-90-593. The source records remain the authority for values, references and caveats.</p></article></div>
       </section>
-      <footer>PO2 Proxy Explorer <span>Public preview · 64PE406-E1 only · Three linked studies</span></footer>
+      <footer>PO2 Proxy Explorer <span>Public preview · Two cores · Four linked sources</span></footer>
     </main>
   </div>
   <script src="./vendor/leaflet.js"></script>
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
-  <script src="./group-explorer.js?v=ladderanes-1"></script>
-  <script src="./app.js?v=proxy-groups-2"></script>
+  <script src="./group-explorer.js?v=two-cores-1"></script>
+  <script src="./app.js?v=two-cores-1"></script>
 </body>
 </html>
