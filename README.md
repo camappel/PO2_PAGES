@@ -14,10 +14,11 @@ U and Th are expressed as ug/g, equivalent to mg/kg. Re is converted from mg/kg
 to ng/g by multiplying by 1,000. Ages retain ka BP. The additional record and
 its source metadata are in data/core-dsdp-90-593.json, referenced by data.json.
 
-Select Elements & enrichment factors to see both locations, select either or
-both cores, and compare U in the same units. Downloads include selected cores.
-The additional ladderane grouping has been removed; the original workbook
-groups and measurements are retained.
+Use Overview to browse the four sources. In Proxy groups & map, choose
+Elements & enrichment factors to see both locations, then select a core to
+plot and download its measurements. Related forms share a panel with separate
+scales. Site comparison shows both cores, including uranium (U) in the same
+units and age–depth profiles for each source.
 
 Location evidence: https://doi.pangaea.de/10.1594/PANGAEA.923191 and
 https://doi.pangaea.de/10.1594/PANGAEA.864666.
