@@ -66,3 +66,19 @@ body[data-view="site-comparison"] .hero{display:none}
 
 /* High-contrast core locations and geographic scale. */
 .group-map-panel .group-core-label{background:rgba(255,255,255,.96);border:0;border-radius:5px;box-shadow:0 2px 10px #102d4940;color:#173e50;font-size:11px;font-weight:750;padding:6px 9px}.group-core-marker{filter:drop-shadow(0 1px 3px #102d4990)}.group-map-panel .leaflet-control-scale-line{background:rgba(255,255,255,.85);color:#224b5e;border-color:#486674;font-size:10px}.group-map-panel .leaflet-control-attribution{max-width:80%;line-height:1.4}.group-map-panel .leaflet-tooltip-right:before{border-right-color:rgba(255,255,255,.96)}
+
+/* Holocene interval atlas */
+body[data-view="holocene"] .hero{display:none}
+#holocene{padding-top:28px}
+.holocene-selected-panel{padding:18px 20px;margin-bottom:16px}
+.holocene-selected-panel .group-measurement-heading{align-items:center}
+#holocene-measurement-toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 12px;max-height:16rem;overflow:auto}
+#holocene-map{height:385px;border:1px solid #c4d9e0;border-radius:8px;background:#e4f0f5;z-index:0}
+.holocene-charts{display:grid;grid-template-columns:1fr;gap:18px;margin-bottom:18px}
+.holocene-chart-panel{padding:18px 18px 12px;overflow:hidden}
+.holocene-chart-panel .panel-heading{align-items:center;margin-bottom:6px}
+.holocene-chart{height:360px;min-width:0}
+.holocene-popup strong,.holocene-popup small{display:block}
+.holocene-popup small{color:#6f858e;font-size:10px;line-height:1.5;margin-top:3px}
+.group-map-panel .leaflet-control-attribution{font-size:9px}
+@media(max-width:740px){#holocene-map,.holocene-chart{height:320px}.holocene-chart-panel{padding:14px}.holocene-selected-panel .group-measurement-heading{flex-direction:column;gap:10px}}

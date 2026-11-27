@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PO2 proxy collection explorer — a public preview comparing sediment records 64PE406-E1 and DSDP-90-593.">
-  <title>Two cores · PO2 Proxy Explorer</title>
+  <meta name="description" content="PO2 proxy collection explorer with sediment cores and a dedicated Holocene proxy atlas.">
+  <title>PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=wide-categories-15-strict">
+  <link rel="stylesheet" href="./styles.css?v=holocene-groups-5">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>Two-core preview</small></span></div>
-    <span class="top-status"><i></i> Public preview · Two cores</span>
+    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>PO2 public preview</small></span></div>
+    <span class="top-status"><i></i> Public preview · Two cores + Holocene</span>
   </header>
   <div class="shell">
     <aside class="sidebar">
@@ -20,6 +20,7 @@
       <nav aria-label="Dashboard views">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
         <button class="nav-item" data-view="groups"><span class="nav-icon">◎</span> Proxy groups &amp; map</button>
+        <button class="nav-item" data-view="holocene"><span class="nav-icon">◷</span> Holocene</button>
         <button class="nav-item" data-view="site-comparison"><span class="nav-icon">⇆</span> Site comparison</button>
       </nav>
       <div class="sidebar-note"><strong>Built from PO2 source records</strong><p>Each source record stays traceable to its core and reference. Values shown here are provisional.</p></div>
@@ -38,6 +39,52 @@
           <article class="panel"><div class="panel-heading"><div><h3>Age coverage</h3><p>Dated rows by 10 kyr interval; over 200 ka grouped</p></div></div><div id="age-chart" class="age-chart"></div></article>
         </div>
         <article class="panel coverage-panel"><div class="panel-heading"><div><h3>Source records</h3><p>Search the compiled studies and archive records</p></div><input id="record-search" class="search" type="search" placeholder="Search core or source" aria-label="Search source records"></div><div class="table-wrap"><table><thead><tr><th>Core / source</th><th>Dated rows</th><th>Age span</th><th>Measured proxies</th><th>Source</th></tr></thead><tbody id="record-rows"></tbody></table></div><div id="record-count" class="table-footer"></div></article>
+      </section>
+      <section id="holocene" class="view" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow dark">HOLOCENE SNAPSHOT</p><h2>Holocene proxy atlas</h2></div>
+          <button id="holocene-download" class="download-button" disabled>Download selected observations</button>
+        </div>
+        <p class="intro">Explore Holocene-averaged proxy records by harmonized category, measurement and core. LGM rows from the source workbook are excluded.</p>
+        <div id="holocene-loading" class="loading">Loading the Holocene snapshot…</div>
+        <div id="holocene-content" hidden>
+          <div id="holocene-metrics" class="metrics"></div>
+          <div class="group-controls">
+            <label>Proxy category<select id="holocene-category"></select></label>
+            <label>Filter cores by measurement<select id="holocene-measurement-filter"></select></label>
+          </div>
+          <p id="holocene-description" class="group-description"></p>
+          <div class="group-atlas">
+            <article class="panel group-map-panel">
+              <div class="panel-heading"><div><h3>Holocene cores with available data</h3><p id="holocene-map-summary" aria-live="polite"></p></div><button id="holocene-fit" type="button" class="text-button">Fit cores</button></div>
+              <div id="holocene-map" role="region" aria-label="Interactive map of Holocene cores for the selected category and measurement"></div>
+              <div class="group-map-key"><span><i></i> Available core</span><span><i class="chosen"></i> Selected for plots</span><span>Click a core to select it. Drag to pan; use + / − to zoom.</span></div>
+            </article>
+            <article class="panel group-list-panel">
+              <div class="panel-heading"><div><h3>Choose a core</h3><p id="holocene-selection-count" aria-live="polite"></p></div><button id="holocene-clear" class="text-button">Clear selection</button></div>
+              <input id="holocene-search" class="search" type="search" aria-label="Search Holocene cores" placeholder="Search cores or seas">
+              <div id="holocene-core-list" class="group-core-list" role="radiogroup" aria-label="Holocene cores"></div>
+              <p class="group-list-note">Holocene values are averages for 0–4 ka BP. Cores without coordinates remain available in this list.</p>
+            </article>
+          </div>
+          <article class="panel holocene-selected-panel">
+            <div class="group-measurement-heading">
+              <div><h3>Selected measurements</h3><p id="holocene-selected-summary" aria-live="polite"></p></div>
+              <span class="chip">Fixed interval · Holocene 0–4 ka BP</span>
+            </div>
+          </article>
+          <details id="holocene-measurement-picker" class="panel group-measurement-picker" open>
+            <summary>Measurements to plot <span id="holocene-measurement-count"></span></summary>
+            <div class="group-measurement-tools">
+              <input id="holocene-measurement-search" type="search" class="search" placeholder="Find a measurement">
+              <button id="holocene-measurement-reset" type="button" class="text-button">Reset measurement selection</button>
+            </div>
+            <div id="holocene-measurement-toggles" role="group" aria-label="Show or hide Holocene measurement panels"></div>
+            <p id="holocene-measurement-note" class="chart-count" aria-live="polite"></p>
+          </details>
+          <div id="holocene-charts" class="holocene-charts group-plots"></div>
+          <p class="group-method-note">Each selected measurement has its own Holocene panel with its source unit. Selecting a core restricts the plots to that core’s 0–4 ka averaged observations.</p>
+        </div>
       </section>
       <section id="groups" class="view" hidden>
         <div class="section-head"><div><p class="eyebrow dark">EXPLORE BY PROXY</p><h2>Explore proxy groups</h2></div><button id="group-download" class="download-button" disabled>Download selected observations</button></div>
@@ -112,14 +159,15 @@
         </div>
         <p class="group-method-note">Each point uses the age supplied by its source record. Age models are shown as published and have not been aligned. Sample depth is measured into the sediment core.</p>
       </section>
-      <footer>PO2 Proxy Explorer <span>Public preview · Two sediment cores</span></footer>
+      <footer>PO2 Proxy Explorer <span>Public preview · Two sediment cores + Holocene atlas</span></footer>
     </main>
   </div>
   <script src="./vendor/leaflet.js"></script>
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
-  <script src="./group-explorer.js?v=wide-categories-15-strict"></script>
-  <script src="./site-comparison.js?v=wide-categories-15-strict"></script>
-  <script src="./app.js?v=wide-categories-15-strict"></script>
+  <script src="./holocene-explorer.js?v=holocene-groups-5"></script>
+  <script src="./group-explorer.js?v=holocene-groups-5"></script>
+  <script src="./site-comparison.js?v=holocene-groups-5"></script>
+  <script src="./app.js?v=holocene-groups-5"></script>
 </body>
 </html>

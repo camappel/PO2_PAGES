@@ -15,6 +15,7 @@ function showView(name) {
   });
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   window.scrollTo({top: 0, behavior: 'smooth'});
+  if (name === 'holocene') window.PO2Holocene?.show();
   if (name === 'groups' && typeof groupViewShown === 'function') groupViewShown();
   if (name === 'site-comparison') window.PO2SiteComparison?.show();
 }
@@ -103,7 +104,8 @@ function siteSampleRows(record, siteId) {
 
 function followRoute() {
   const path = location.hash.slice(1);
-  if (path === 'groups') showView('groups');
+  if (path === 'holocene') showView('holocene');
+  else if (path === 'groups') showView('groups');
   else if (['compare','site-comparison'].includes(path) && window.PO2SiteComparison?.available()) showView('site-comparison');
   else showView('overview');
 }
@@ -114,7 +116,7 @@ async function start() {
     const embedded = document.getElementById('po2-data');
     if (embedded) dataset = JSON.parse(embedded.textContent);
     else {
-      const response = await fetch('./data.json?v=wide-categories-15-strict');
+      const response = await fetch('./data.json?v=holocene-measurements-2');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const snapshot = await response.json();
       if (snapshot.parts) {

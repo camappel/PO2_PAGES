@@ -1,4 +1,4 @@
-# PO2 Proxy Explorer: two-core preview
+# PO2 Proxy Explorer: two-core preview + Holocene atlas
 
 A public preview of **64PE406-E1** and **DSDP-90-593**. The first core retains its three linked studies:
 
@@ -23,6 +23,12 @@ ratios remain under Bulk redox-sensitive metals, while δ⁹⁸Mo remains under
 Metal isotopes.
 Related forms share a panel with separate scales. Site
 comparison shows both cores, including uranium (U) and age–depth profiles.
+
+The **Holocene** tab reads `Wide_format_HOLOvsLGM.xlsx` and includes only the
+`HOLO_0-4ka` interval. It uses the same category, map, searchable core list and
+multi-measurement layout as Proxy groups & map, but covers the many Holocene
+core records. Each selected core has one summary value per measurement for the
+fixed Holocene interval. LGM rows are not included in this tab.
 
 Location evidence: https://doi.pangaea.de/10.1594/PANGAEA.923191 and
 https://doi.pangaea.de/10.1594/PANGAEA.864666.
@@ -54,3 +60,12 @@ python3 scripts/build_wide_snapshot.py
 Use `--source /path/to/Wide_format_allsamples.xlsx` when the workbook is
 stored elsewhere. The build requires `openpyxl`; it never modifies the source
 workbook.
+
+Build the separate Holocene snapshot with:
+
+```bash
+python3 scripts/build_holocene_snapshot.py
+```
+
+Use `--source /path/to/Wide_format_HOLOvsLGM.xlsx` to read a workbook stored
+elsewhere. The generated file is `data/holocene.json`.
