@@ -1,6 +1,6 @@
-/* The atlas uses border-derived groups and registry-assigned sample rows. */
+/* The atlas uses harmonized Category groups and registry-assigned sample rows. */
 let groupMap, groupMarkers, groupIndex = [], groupChoices = [], groupSelectedSite = null;
-let groupId = 'elements', groupField = '', groupAxis = 'age', groupWindow = null;
+let groupId = 'bulk-redox-metals', groupField = '', groupAxis = 'age', groupWindow = null;
 let groupPlotted = [], groupReady = false;
 let groupMeasurementChoices = [], groupPlotFields = null, groupAgeZoom = null;
 let groupMapFramed = false;
@@ -10,12 +10,6 @@ const molybdenumFields = {
   Mo_Al: 'Mo/Al ratio',
   MoEF_Al: 'Mo enrichment factor (Al)',
   d98Mo: 'δ⁹⁸Mo',
-};
-const molybdenumFamily = {
-  id: 'molybdenum',
-  label: 'Molybdenum (all forms)',
-  description: 'Compare Mo concentration and its aluminium-based derivatives. The molybdenum isotope record has its own panel.',
-  fields: Object.keys(molybdenumFields),
 };
 const groupCoreColor = '#267a98';
 const groupFormColors = ['#16758c','#9d4f20','#72509d','#29734e','#ad416d','#4c639b'];
@@ -27,12 +21,22 @@ const elementDerivative = /^([A-Z][a-z]?)(EF)?_Al$/;
 const derivedFieldParents = new Map([
   ['Al_salt_corr', 'Al'],
   ['alkenone flux', 'C37'],
+  ['Alkenone_flux', 'C37'],
 ]);
 
 function groupMeasurementLabel(field) {
   if (Object.hasOwn(molybdenumFields, field)) return molybdenumFields[field];
   if (field === 'Al_salt_corr') return 'Aluminium (salt corrected)';
   if (field === 'C37') return 'C₃₇ alkenone concentration';
+  if (field === 'Alkenone_flux') return 'Alkenone flux';
+  if (field === 'N_content') return 'Nitrogen content';
+  if (field === 'BHT_isomer') return 'BHT isomer';
+  if (field === 'BHT_isomer_peakarea') return 'BHT isomer peak area';
+  if (field === 'Low_O2_indicator_benthics') return 'Low-O₂ indicator benthics';
+  if (field === 'BWO_index') return 'BWO index';
+  if (field === 'Ba') return 'Barium (Ba)';
+  const ladderane = /^(C\d+-\d+)_Ladderane_FA$/i.exec(field);
+  if (ladderane) return `${ladderane[1]} ladderane fatty acid`;
   const derivative = elementDerivative.exec(field);
   if (!derivative) return proxyLabel(field);
   const [, element, enrichment] = derivative;
@@ -56,7 +60,8 @@ function groupMeasurementUnit(unit) {
 function groupInScope(entry) {
   const scope = groupChoices.find(choice => choice.id === groupId);
   return scope?.fields ? scope.fields.includes(entry.field) :
-    entry.workbookGroups.has(groupId) || (groupId === 'elements' && elementDerivative.test(entry.field));
+    entry.workbookGroups.has(groupId) ||
+      (groupId === 'bulk-redox-metals' && elementDerivative.test(entry.field));
 }
 
 function groupPointSite(record, coreIndex) {
@@ -99,9 +104,10 @@ function initGroupExplorer() {
     }
   }
   const populated = new Set(groupIndex.map(entry => entry.groupId));
-  groupChoices = (dataset.borderGroups || []).filter(group => populated.has(group.id));
-  if (!populated.has(groupId)) groupId = groupChoices[0]?.id || '';
-  if (groupIndex.some(entry => molybdenumFamily.fields.includes(entry.field))) groupChoices.push(molybdenumFamily);
+  groupChoices = (dataset.borderGroups || []).slice();
+  if (!groupChoices.some(group => group.id === groupId)) {
+    groupId = groupChoices.find(group => populated.has(group.id))?.id || groupChoices[0]?.id || '';
+  }
   $('#group-select').innerHTML = groupChoices.map(group => `<option value="${esc(group.id)}">${esc(group.label)}</option>`).join('');
   $('#group-select').value = groupId;
   $('#group-select').addEventListener('change', () => {
@@ -189,9 +195,9 @@ function refreshGroupExplorer(selectFirst=false) {
   $('#group-measurement').innerHTML='<option value="">Any measurement</option>'+[...fields].sort((a,b)=>b[1].count-a[1].count || a[1].field.localeCompare(b[1].field)).map(([key,item])=>`<option value="${esc(key)}">${esc(groupMeasurementLabel(item.field))} · ${esc(item.unit || 'unit not specified')}</option>`).join('');
   $('#group-measurement').value=groupField;
   const description = group?.description || '';
-  $('#group-description').textContent = group?.fields ? description : groupId === 'elements' ?
+  $('#group-description').textContent = group?.fields ? description : groupId === 'bulk-redox-metals' ?
     `${description}. Ratios and enrichment factors appear with their parent element.` :
-    `${description}. Groups follow the borders in each workbook; names describe the section headers.`;
+    `${description}. Fields use the harmonized Category column from Wide_format_allsamples.xlsx.`;
   $('#group-from').value=groupWindow?.[0] ?? '';$('#group-to').value=groupWindow?.[1] ?? '';
   const activeMatches = groupAvailableEntries().some(entry => entry.site.site_id === groupSelectedSite);
   if (selectFirst || (groupSelectedSite && !activeMatches)) {
@@ -236,7 +242,7 @@ function renderGroupCoverage() {
     const sources=new Set(entries.map(entry=>entry.record.id));
     const selected = site.site_id === groupSelectedSite;
     return `<label class="group-core-option ${selected?'selected':''}"><input type="radio" name="group-core" data-group-site="${esc(site.site_id)}" ${selected?'checked':''}><span><strong>${esc(site.canonical_label)}</strong><small>${fmt(sources.size)} ${sources.size===1?'source':'sources'} · ${fmt(count)} values · ${groupHasLocation(site)?'On map':'Location unavailable'}</small></span></label>`;
-  }).join('') || '<p class="chart-empty">No cores match this group, measurement, axis and search.</p>';
+  }).join('') || `<p class="chart-empty">No observations for ${esc(groupSectionLabel(groupId))} in the current public records.</p>`;
   if (focusedSite) [...list.querySelectorAll('[data-group-site]')]
     .find(input => input.dataset.groupSite === focusedSite)?.focus({preventScroll:true});
   const active = dataset.registry?.sites.find(site => site.site_id === groupSelectedSite);

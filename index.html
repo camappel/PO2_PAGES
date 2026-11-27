@@ -6,7 +6,7 @@
   <meta name="description" content="PO2 proxy collection explorer — a public preview comparing sediment records 64PE406-E1 and DSDP-90-593.">
   <title>Two cores · PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=two-core-three-tabs">
+  <link rel="stylesheet" href="./styles.css?v=wide-categories-15-strict">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
@@ -29,9 +29,9 @@
         <div><p class="eyebrow">PO2 · OCEAN DEOXYGENATION &amp; REOXYGENATION</p><h1>Explore two sediment records.</h1><p class="hero-copy">Compare 64PE406-E1 in the Eastern Mediterranean with DSDP-90-593 in the Tasman Sea. Explore each core’s proxy measurements and compare shared measurements in Site comparison.</p></div>
         <div class="hero-art" aria-hidden="true"><div class="wave wave-1"></div><div class="wave wave-2"></div><div class="wave wave-3"></div><div class="hero-orb"></div></div>
       </section>
-      <div id="loading" class="loading">Reading the PO2 source snapshot…</div>
+      <div id="loading" class="loading">Reading the harmonized PO2 snapshot…</div>
       <section id="overview" class="view active" hidden>
-        <div class="section-head"><div><p class="eyebrow dark">COLLECTION AT A GLANCE</p><h2>What has been compiled?</h2></div><span class="section-tag">Workbook snapshot</span></div>
+        <div class="section-head"><div><p class="eyebrow dark">COLLECTION AT A GLANCE</p><h2>What has been compiled?</h2></div><span class="section-tag">Harmonized wide-format snapshot</span></div>
         <div id="metrics" class="metrics"></div>
         <div class="grid-two">
           <article class="panel"><div class="panel-heading"><div><h3>Proxy coverage</h3><p>Number of source records containing each measurement</p></div></div><div id="proxy-chart" class="bar-chart"></div></article>
@@ -63,7 +63,7 @@
         </details>
         <div id="group-plots" class="group-plots"></div>
         <div id="group-observation" class="group-observation" aria-live="polite">Select a point to see its source row and sample details.</div>
-        <details class="panel group-source-panel"><summary>Sources and measurement sections</summary><div id="group-sources"></div></details>
+        <details class="panel group-source-panel"><summary>Sources and proxy categories</summary><div id="group-sources"></div></details>
         <p class="group-method-note">Each measurement group has its own chart. Derived forms share that chart and keep their labelled scales. Age charts zoom together using the ages reported by the source studies.</p>
       </section>
       <section id="site-comparison" class="view" hidden>
@@ -118,8 +118,8 @@
   <script src="./vendor/leaflet.js"></script>
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
-  <script src="./group-explorer.js?v=two-core-three-tabs"></script>
-  <script src="./site-comparison.js?v=two-core-three-tabs"></script>
-  <script src="./app.js?v=two-core-three-tabs"></script>
+  <script src="./group-explorer.js?v=wide-categories-15-strict"></script>
+  <script src="./site-comparison.js?v=wide-categories-15-strict"></script>
+  <script src="./app.js?v=wide-categories-15-strict"></script>
 </body>
 </html>

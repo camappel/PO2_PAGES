@@ -114,7 +114,7 @@ async function start() {
     const embedded = document.getElementById('po2-data');
     if (embedded) dataset = JSON.parse(embedded.textContent);
     else {
-      const response = await fetch('./data.json?v=two-cores-1');
+      const response = await fetch('./data.json?v=wide-categories-15-strict');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const snapshot = await response.json();
       if (snapshot.parts) {
