@@ -12,6 +12,11 @@ const molybdenumFields = {
   d98Mo: 'δ⁹⁸Mo',
 };
 const groupCoreColor = '#267a98';
+const groupAxisLabels = {
+  age: {range:'Age range (ka BP)', availability:'dated data'},
+  depth: {range:'Sample-depth range (source units)', availability:'depth-linked data'},
+  row: {range:'Source row range', availability:'numeric data'},
+};
 const groupFormColors = ['#16758c','#9d4f20','#72509d','#29734e','#ad416d','#4c639b'];
 const groupSourceSymbols = ['circle','diamond','square','triangle-up','cross','x'];
 const groupFieldKey = (field, unit) => JSON.stringify([field, unit]);
@@ -92,10 +97,10 @@ function initGroupExplorer() {
       for (const p of record.series?.[field] || []) {
         const meta = record.pointMeta?.[p[2]];
         if (!meta) continue;
-        add(groupPointSite(record,meta[3]),{age:p[0],value:p[1],depth:meta[1],row:meta[2],core:record.coreLabels?.[meta[3]] || record.core,ageRaw:meta[4],error:p[3] ?? null});
+        add(groupPointSite(record,meta[3]),{age:p[0],value:p[1],depth:meta[1],row:meta[2],core:record.coreLabels?.[meta[3]] || record.core,ageRaw:meta[4],hole:meta[5],sampleLabel:meta[6],sampleId:meta[7],error:p[3] ?? null});
       }
       for (const p of record.undatedSeries?.[field] || []) {
-        add(groupPointSite(record,p[3]),{age:null,depth:p[0],value:p[1],row:p[2],core:record.coreLabels?.[p[3]] || record.core,ageRaw:null,error:p[4] ?? null});
+        add(groupPointSite(record,p[3]),{age:null,depth:p[0],value:p[1],row:p[2],core:record.coreLabels?.[p[3]] || record.core,ageRaw:null,hole:p[5],sampleLabel:p[6],sampleId:p[7],error:p[4] ?? null});
       }
       const sourceUnit = record.proxyUnits?.[field] || '';
       const unit = groupMeasurementUnit(sourceUnit);
@@ -236,12 +241,12 @@ function renderGroupCoverage() {
   const visible=groupVisibleSites(),located=visible.filter(item=>groupHasLocation(item.site));
   const list = $('#group-core-list');
   const focusedSite = document.activeElement?.dataset.groupSite;
-  $('#group-counts').textContent=`${fmt(visible.length)} ${visible.length===1?'core':'cores'} with ${groupAxis==='age'?'dated':'depth-linked'} data · ${fmt(located.length)} on the map · ${fmt(visible.length-located.length)} without a map location`;
+  $('#group-counts').textContent=`${fmt(visible.length)} ${visible.length===1?'core':'cores'} with ${groupAxisLabels[groupAxis].availability} · ${fmt(located.length)} on the map · ${fmt(visible.length-located.length)} without a map location`;
   list.innerHTML=visible.map(({site,entries})=>{
     const count=entries.reduce((n,entry)=>n+entry.points.filter(point=>groupFinite(point[groupAxis])).length,0);
     const sources=new Set(entries.map(entry=>entry.record.id));
     const selected = site.site_id === groupSelectedSite;
-    return `<label class="group-core-option ${selected?'selected':''}"><input type="radio" name="group-core" data-group-site="${esc(site.site_id)}" ${selected?'checked':''}><span><strong>${esc(site.canonical_label)}</strong><small>${fmt(sources.size)} ${sources.size===1?'source':'sources'} · ${fmt(count)} values · ${groupHasLocation(site)?'On map':'Location unavailable'}</small></span></label>`;
+    return `<label class="group-core-option ${selected?'selected':''}"><input type="radio" name="group-core" data-group-site="${esc(site.site_id)}" ${selected?'checked':''}><span><strong>${esc(site.canonical_label)}</strong><small>${fmt(sources.size)} ${sources.size===1?'source':'sources'} · ${fmt(count)} values · ${groupHasLocation(site)?'On map':site.location_status==='conflict'?'Conflicting coordinates':'Location unavailable'}</small></span></label>`;
   }).join('') || `<p class="chart-empty">No observations for ${esc(groupSectionLabel(groupId))} in the current public records.</p>`;
   if (focusedSite) [...list.querySelectorAll('[data-group-site]')]
     .find(input => input.dataset.groupSite === focusedSite)?.focus({preventScroll:true});
@@ -367,7 +372,7 @@ function renderGroupPlots() {
     groupPlotted.push(series);
   }
   $('#group-download').disabled = !groupPlotted.length;
-  $('#group-range-label').textContent = groupAxis === 'age' ? 'Age range (ka BP)' : 'Sample-depth range (source units)';
+  $('#group-range-label').textContent = groupAxisLabels[groupAxis].range;
   $('#group-range-note').textContent = groupWindow ? 'Range applied to the figure and download.' :
     groupAxis === 'age' ? 'Zoom and pan move all age panels together. Double-click to reset.' :
       'Drag within a panel to zoom. Double-click to reset.';
@@ -436,7 +441,7 @@ function renderGroupPanel(container, forms, view) {
     legend:{orientation:'h',yref:'container',y:0,yanchor:'bottom',x:0,xanchor:'left',font:{size:9}},
     hovermode:'closest', dragmode:'zoom',
     xaxis:{
-      ...axisStyle, domain, title:{text:sharedAge ? 'Age (ka BP)' :
+      ...axisStyle, domain, title:{text:sharedAge ? 'Age (ka BP)' : groupAxis === 'row' ? 'Source workbook row' :
         `Sample depth (${esc(first.record.depthUnit || 'unit not specified')})`},
       ...(sharedAge ? {range:groupAgeZoom || view.fullAgeRange} : {}),
     },
@@ -531,7 +536,8 @@ function groupTrace(entry, color, xaxis, yaxis) {
   const points = ordered.filter((_, i) => i % stride === 0 || i === ordered.length - 1);
   const {record, field, unit, sourceUnit} = entry;
   const uncertainty = record.proxyErrors?.[field];
-  const xValue = groupAxis === 'age' ? 'Age: %{x} ka BP' : `Depth: %{x} ${esc(record.depthUnit || '')}`;
+  const xValue = groupAxis === 'age' ? 'Age: %{x} ka BP' : groupAxis === 'row' ?
+    'Source row: %{x}' : `Depth: %{x} ${esc(record.depthUnit || '')}`;
   const sourceLabel = sourceUnit === unit ? '' : '<br>Workbook unit: %{customdata[7]}';
   const trace = {
     type:'scatter',mode:'markers',xaxis,yaxis,
@@ -542,7 +548,7 @@ function groupTrace(entry, color, xaxis, yaxis) {
       esc(record.depthUnit || ''),esc(field),esc(sourceUnit || '')]),
     hovertemplate:`<b>%{customdata[2]}</b><br>${xValue}<br>${esc(groupMeasurementLabel(field))}: %{y} ${esc(unit)}${sourceLabel}<br>%{customdata[0]} · row %{customdata[1]}<extra></extra>`,
   };
-  if (uncertainty && /^(1\s*sd|1\s*se|2\s*sd|sd|se)$/i.test(uncertainty.unit.trim()) &&
+  if (uncertainty && /^(1\s*sd|1\s*se|2\s*sd|sd|se)$/i.test((uncertainty.unit || '').trim()) &&
       points.some(point => groupFinite(point.error) && point.error >= 0)) {
     trace.error_y = {type:'data',array:points.map(point => groupFinite(point.error) && point.error >= 0 ?
       point.error : 0),visible:true,thickness:.7,width:2,color};
@@ -581,9 +587,9 @@ function renderGroupSources() {
 }
 
 function downloadGroupObservations() {
-  const headers=['proxy_group','core','site_id','source_workbook','source_row','source_column','field','unit','value','reported_error','error_definition','age_ka_BP','source_age','source_age_unit','sample_depth','sample_depth_unit','reference'];
+  const headers=['proxy_group','core','site_id','source_workbook','source_row','source_column','field','unit','value','reported_error','error_definition','age_ka_BP','source_age','source_age_unit','sample_depth','sample_depth_unit','core_hole','core_sample_label','sample_id','reference'];
   const rows=[];
-  for (const entry of groupPlotted) for (const point of entry.points) rows.push([groupSectionLabel(entry.groupId),point.core,entry.site.site_id,entry.record.file,point.row,entry.record.fieldColumns?.[entry.field],entry.field,entry.sourceUnit ?? entry.unit,point.value,point.error,entry.record.proxyErrors?.[entry.field]?.unit,point.age,point.ageRaw,entry.record.ageUnit,point.depth,entry.record.depthUnit,entry.record.reference]);
+  for (const entry of groupPlotted) for (const point of entry.points) rows.push([groupSectionLabel(entry.groupId),point.core,entry.site.site_id,entry.record.file,point.row,entry.record.fieldColumns?.[entry.field],entry.field,entry.sourceUnit ?? entry.unit,point.value,point.error,entry.record.proxyErrors?.[entry.field]?.unit,point.age,point.ageRaw,entry.record.ageUnit,point.depth,entry.record.depthUnit,point.hole,point.sampleLabel,point.sampleId,entry.record.reference]);
   const cell=value=>{let text=String(value??'');if (/^[=+@\t\r]/.test(text)) text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
   const csv='\uFEFF'+[headers,...rows].map(row=>row.map(cell).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');

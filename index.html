@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PO2 proxy collection explorer with sediment cores and a dedicated Holocene proxy atlas.">
+  <meta name="description" content="PO2 proxy collection explorer with Florent’s harmonization v2 sediment-core records.">
   <title>PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=holocene-groups-5">
+  <link rel="stylesheet" href="./styles.css?v=core-comparison-2">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>PO2 public preview</small></span></div>
-    <span class="top-status"><i></i> Public preview · Two cores + Holocene</span>
+    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>PO2 proxy database</small></span></div>
+    <span class="top-status"><i></i> Florent’s harmonization v2</span>
   </header>
   <div class="shell">
     <aside class="sidebar">
@@ -21,13 +21,13 @@
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
         <button class="nav-item" data-view="groups"><span class="nav-icon">◎</span> Proxy groups &amp; map</button>
         <button class="nav-item" data-view="holocene"><span class="nav-icon">◷</span> Holocene</button>
-        <button class="nav-item" data-view="site-comparison"><span class="nav-icon">⇆</span> Site comparison</button>
+        <button class="nav-item" data-view="site-comparison"><span class="nav-icon">⇆</span> Core comparison</button>
       </nav>
       <div class="sidebar-note"><strong>Built from PO2 source records</strong><p>Each source record stays traceable to its core and reference. Values shown here are provisional.</p></div>
     </aside>
     <main>
       <section class="hero">
-        <div><p class="eyebrow">PO2 · OCEAN DEOXYGENATION &amp; REOXYGENATION</p><h1>Explore two sediment records.</h1><p class="hero-copy">Compare 64PE406-E1 in the Eastern Mediterranean with DSDP-90-593 in the Tasman Sea. Explore each core’s proxy measurements and compare shared measurements in Site comparison.</p></div>
+        <div><p class="eyebrow">PO2 · OCEAN DEOXYGENATION &amp; REOXYGENATION</p><h1>Explore PO₂ proxy records.</h1><p class="hero-copy">Explore the harmonized sample records by proxy group, core and study.</p></div>
         <div class="hero-art" aria-hidden="true"><div class="wave wave-1"></div><div class="wave wave-2"></div><div class="wave wave-3"></div><div class="hero-orb"></div></div>
       </section>
       <div id="loading" class="loading">Reading the harmonized PO2 snapshot…</div>
@@ -38,7 +38,28 @@
           <article class="panel"><div class="panel-heading"><div><h3>Proxy coverage</h3><p>Number of source records containing each measurement</p></div></div><div id="proxy-chart" class="bar-chart"></div></article>
           <article class="panel"><div class="panel-heading"><div><h3>Age coverage</h3><p>Dated rows by 10 kyr interval; over 200 ka grouped</p></div></div><div id="age-chart" class="age-chart"></div></article>
         </div>
-        <article class="panel coverage-panel"><div class="panel-heading"><div><h3>Source records</h3><p>Search the compiled studies and archive records</p></div><input id="record-search" class="search" type="search" placeholder="Search core or source" aria-label="Search source records"></div><div class="table-wrap"><table><thead><tr><th>Core / source</th><th>Dated rows</th><th>Age span</th><th>Measured proxies</th><th>Source</th></tr></thead><tbody id="record-rows"></tbody></table></div><div id="record-count" class="table-footer"></div></article>
+        <article class="panel coverage-panel"><div class="panel-heading"><div><h3>Records by core</h3><p>Search by core label or source workbook.</p></div><input id="record-search" class="search" type="search" placeholder="Search core or source" aria-label="Search core records"></div><div class="table-wrap"><table aria-label="Records by core"><thead><tr><th>Core / source</th><th>Dated rows</th><th>Age span</th><th>Measured proxies</th><th>Source</th></tr></thead><tbody id="record-rows"></tbody></table></div><div id="record-count" class="table-footer" aria-live="polite"></div></article>
+        <article class="panel coverage-panel source-coverage-panel">
+          <div class="panel-heading">
+            <div><h3>Records by source</h3><p>Each row shows a workbook and the cores it contributes.</p></div>
+            <div class="source-coverage-controls">
+              <input id="source-workbook-search" class="search" type="search" placeholder="Search workbooks or cores" aria-label="Search workbooks or cores">
+              <label for="source-workbook-sort">Sort by</label>
+              <select id="source-workbook-sort">
+                <option value="name">Source name (A–Z)</option>
+                <option value="cores">Most cores</option>
+                <option value="dated">Most dated rows</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Records by source workbook">
+              <thead><tr><th scope="col">Source workbook</th><th scope="col">Cores</th><th scope="col">Dated rows</th><th scope="col">Core records</th></tr></thead>
+              <tbody id="source-workbook-rows"></tbody>
+            </table>
+          </div>
+          <div id="source-workbook-count" class="table-footer" aria-live="polite"></div>
+        </article>
       </section>
       <section id="holocene" class="view" hidden>
         <div class="section-head">
@@ -98,7 +119,7 @@
           <article class="panel group-map-panel"><div class="panel-heading"><div><h3>Cores with available data</h3><p id="group-counts" aria-live="polite"></p></div><button id="group-fit" class="text-button">Fit cores</button></div><div id="group-map" role="region" aria-label="Interactive map of cores with data for the selected proxy group"></div><div class="group-map-key"><span><i></i> Available core</span><span><i class="chosen"></i> Selected for plots</span><span>Click a core to select it. Drag to pan; use + / − to zoom.</span></div></article>
           <article class="panel group-list-panel"><div class="panel-heading"><div><h3>Choose a core</h3><p id="group-selection-count" aria-live="polite"></p></div><button id="group-clear" class="text-button">Clear selection</button></div><input id="group-search" class="search" type="search" aria-label="Search cores in proxy group" placeholder="Search cores or studies"><div id="group-core-list" class="group-core-list" role="radiogroup" aria-label="Available cores"></div><p class="group-list-note">Cores without sourced coordinates stay available here. Map positions retain the registry’s location and review status.</p></article>
         </div>
-        <article class="panel group-range-panel"><div class="group-measurement-heading"><div><h3>Selected measurements</h3><p id="group-plot-summary" aria-live="polite"></p></div><label class="group-axis-control">Plot against<select id="group-axis" aria-label="Plot horizontal axis"><option value="age">Age (ka BP)</option><option value="depth">Sample depth</option></select></label></div><div class="group-range"><span id="group-range-label">Age range (ka BP)</span><label>From <input id="group-from" type="number" step="any" aria-label="Plot range start" placeholder="Full"></label><label>To <input id="group-to" type="number" step="any" aria-label="Plot range end" placeholder="Full"></label><button id="group-range-apply" class="text-button">Apply</button><button id="group-range-reset" class="text-button">Reset</button></div><p id="group-range-note"></p></article>
+        <article class="panel group-range-panel"><div class="group-measurement-heading"><div><h3>Selected measurements</h3><p id="group-plot-summary" aria-live="polite"></p></div><label class="group-axis-control">Plot against<select id="group-axis" aria-label="Plot horizontal axis"><option value="age">Age (ka BP)</option><option value="depth">Sample depth</option><option value="row">Source row</option></select></label></div><div class="group-range"><span id="group-range-label">Age range (ka BP)</span><label>From <input id="group-from" type="number" step="any" aria-label="Plot range start" placeholder="Full"></label><label>To <input id="group-to" type="number" step="any" aria-label="Plot range end" placeholder="Full"></label><button id="group-range-apply" class="text-button">Apply</button><button id="group-range-reset" class="text-button">Reset</button></div><p id="group-range-note"></p></article>
         <details id="group-measurement-picker" class="panel group-measurement-picker" open hidden>
           <summary>Measurements to plot <span id="group-measurement-count"></span></summary>
           <div class="group-measurement-tools">
@@ -114,29 +135,29 @@
         <p class="group-method-note">Each measurement group has its own chart. Derived forms share that chart and keep their labelled scales. Age charts zoom together using the ages reported by the source studies.</p>
       </section>
       <section id="site-comparison" class="view" hidden>
-        <div class="section-head"><h2>Site comparison</h2></div>
-        <p class="intro">Compare the sample depths and proxy measurements reported for two PO2 sites.</p>
+        <div class="section-head"><h2>Core comparison</h2></div>
         <div class="site-comparison-grid">
           <article class="panel site-comparison-selections">
-            <h3>Sites and source studies</h3>
-            <div class="site-comparison-slot">
-              <label><span class="comparison-dot comparison-dot-a"></span> First site<select id="comparison-site-a"></select></label>
-              <p id="comparison-summary-a" class="site-comparison-summary"></p>
-              <fieldset id="comparison-sources-a" class="site-comparison-sources"></fieldset>
-            </div>
-            <div class="site-comparison-slot">
-              <label><span class="comparison-dot comparison-dot-b"></span> Second site<select id="comparison-site-b"></select></label>
-              <p id="comparison-summary-b" class="site-comparison-summary"></p>
-              <fieldset id="comparison-sources-b" class="site-comparison-sources"></fieldset>
-            </div>
+            <h3>Cores and source studies</h3>
+            <form id="comparison-picker" class="comparison-picker">
+              <label for="comparison-core-search">Find a core</label>
+              <input id="comparison-core-search" class="search" type="search" placeholder="Search by core label" autocomplete="off">
+              <div class="comparison-picker-row">
+                <select id="comparison-candidates" aria-label="Matching cores" aria-describedby="comparison-result-count"></select>
+                <button id="comparison-add" class="primary-button" type="submit">Add core</button>
+              </div>
+              <p id="comparison-result-count" class="site-comparison-summary" aria-live="polite"></p>
+            </form>
+            <h4 id="comparison-selection-count" aria-live="polite"></h4>
+            <div id="comparison-selected" class="comparison-selected" aria-labelledby="comparison-selection-count"></div>
           </article>
           <article class="panel site-comparison-map-panel">
-            <div class="panel-heading"><div><h3>Site locations</h3><p id="comparison-location-note" aria-live="polite"></p></div><button id="comparison-fit" type="button" class="text-button">Fit sites</button></div>
-            <div id="comparison-map" role="region" aria-label="Map of the selected PO2 sites"></div>
+            <div class="panel-heading"><div><h3>Core locations</h3><p id="comparison-location-note" aria-live="polite"></p></div><button id="comparison-fit" type="button" class="text-button">Fit cores</button></div>
+            <div id="comparison-map" role="region" aria-label="Map of the selected PO2 cores"></div>
           </article>
         </div>
         <div class="panel site-comparison-filters">
-          <label>Shared measurement<select id="comparison-field"></select></label>
+          <label>Measurement<select id="comparison-field"></select></label>
           <form id="comparison-age-form" class="age-range">
             <span>Age range (ka BP)</span>
             <label>From <input id="comparison-from" type="number" step="any" placeholder="Full"></label>
@@ -146,7 +167,31 @@
           </form>
           <p id="comparison-range-note" class="chart-count" aria-live="polite"></p>
         </div>
-        <div id="comparison-legend" class="site-comparison-legend" aria-label="Site colours"></div>
+        <article class="panel comparison-coverage">
+          <div class="panel-heading">
+            <div>
+              <h3>Measurement availability</h3>
+              <p id="comparison-coverage-summary" aria-live="polite"></p>
+            </div>
+            <label id="comparison-issues-filter" hidden>
+              <input id="comparison-issues-only" type="checkbox" aria-describedby="comparison-issues-hint">
+              Only show sources with known issues
+            </label>
+            <span id="comparison-issues-hint" hidden>Applies to the availability table only.</span>
+          </div>
+          <div class="table-wrap">
+            <table aria-label="Measurement availability by core">
+              <thead><tr>
+                <th scope="col">Core</th>
+                <th scope="col">Observations</th>
+                <th scope="col">Availability</th>
+                <th scope="col">Source records</th>
+              </tr></thead>
+              <tbody id="comparison-coverage-rows"></tbody>
+            </table>
+          </div>
+        </article>
+        <div id="comparison-legend" class="site-comparison-legend" aria-label="Core colours"></div>
         <div class="site-comparison-charts">
           <article class="panel">
             <h3>Sample depth vs age</h3>
@@ -159,15 +204,15 @@
         </div>
         <p class="group-method-note">Each point uses the age supplied by its source record. Age models are shown as published and have not been aligned. Sample depth is measured into the sediment core.</p>
       </section>
-      <footer>PO2 Proxy Explorer <span>Public preview · Two sediment cores + Holocene atlas</span></footer>
+      <footer>PO2 Proxy Explorer <span>Florent’s harmonization v2</span></footer>
     </main>
   </div>
   <script src="./vendor/leaflet.js"></script>
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
   <script src="./holocene-explorer.js?v=holocene-groups-5"></script>
-  <script src="./group-explorer.js?v=holocene-groups-5"></script>
-  <script src="./site-comparison.js?v=holocene-groups-5"></script>
-  <script src="./app.js?v=holocene-groups-5"></script>
+  <script src="./group-explorer.js?v=harmonization-v2-1"></script>
+  <script src="./site-comparison.js?v=core-comparison-2"></script>
+  <script src="./app.js?v=core-comparison-1"></script>
 </body>
 </html>

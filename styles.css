@@ -24,8 +24,19 @@ body[data-view="site-comparison"] .hero{display:none}
 .site-comparison-charts{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
 .site-comparison-selections,.site-comparison-map-panel,.site-comparison-charts .panel{padding:18px}
 .site-comparison-slot{display:grid;gap:8px;padding-top:12px;margin-top:10px;border-top:1px solid var(--line)}
-.site-comparison-slot label,.site-comparison-filters>label{display:block;min-width:0;font-size:12px;font-weight:700;color:#4f6f80}
-.site-comparison-slot select,.site-comparison-filters select{display:block;width:100%;min-width:0;margin-top:5px;padding:8px 10px;border:1px solid #cedfe5;border-radius:7px;background:#f8fbfc;color:var(--ink);font-weight:500}
+.comparison-picker label,.site-comparison-slot label,.site-comparison-filters>label{display:block;min-width:0;font-size:12px;font-weight:700;color:#4f6f80}
+.comparison-picker select,.site-comparison-filters select{display:block;width:100%;min-width:0;padding:8px 10px;border:1px solid #cedfe5;border-radius:7px;background:#f8fbfc;color:var(--ink);font-weight:500}
+.site-comparison-filters select{margin-top:5px}
+.comparison-picker{display:grid;gap:8px;margin-top:12px}
+.comparison-picker .search{min-width:0;width:100%}
+.comparison-picker-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.comparison-picker-row select{font-size:12px}
+.comparison-picker-row button:disabled{opacity:.5;cursor:default}
+#comparison-selection-count{margin:17px 0 0;font-size:12px}
+.comparison-selected{max-height:380px;overflow:auto;padding-right:5px}
+.comparison-core-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.comparison-core-heading strong{overflow-wrap:anywhere}
+.comparison-core-heading button{white-space:nowrap;padding:0 2px}
 .site-comparison-summary{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .site-comparison-summary{margin:0}
 .site-comparison-sources{min-width:0;margin:0;padding:0;border:0}
@@ -44,10 +55,22 @@ body[data-view="site-comparison"] .hero{display:none}
 .site-comparison-filters{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,1.6fr);align-items:end;gap:8px 18px;padding:14px 18px;margin-bottom:14px}
 .site-comparison-filters .age-range{font-size:11px;padding:0}
 .site-comparison-filters .chart-count{grid-column:1/-1}
+.comparison-coverage{margin-bottom:18px}
+.comparison-coverage table{min-width:510px}
+.comparison-coverage th,.comparison-coverage td{vertical-align:top}
+.comparison-coverage tbody th{color:var(--ink);font-weight:700;text-transform:none;letter-spacing:0}
+.comparison-coverage td:nth-child(2){font-variant-numeric:tabular-nums}
+.comparison-coverage .panel-heading{flex-wrap:wrap;gap:10px 18px}
+#comparison-issues-filter{color:var(--muted);font-size:.875rem}
+#comparison-issues-filter input{accent-color:var(--blue);vertical-align:middle;margin:0 4px 0 0}
+.comparison-coverage summary{color:var(--blue);cursor:pointer}
+.comparison-coverage ul{list-style:none;margin:8px 0 0;padding:0}
+.comparison-coverage li{overflow-wrap:anywhere}
+.comparison-coverage li+li{margin-top:6px}
+.comparison-coverage small{display:block;color:var(--muted)}
+.comparison-coverage .comparison-issue{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:#fcf0db;color:#744617}
 .site-comparison-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px;font-size:12px;color:var(--muted)}
-.comparison-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.comparison-dot-a{background:#267a98}
-.comparison-dot-b{background:#a65634}
+.comparison-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--core-colour)}
 .site-comparison-plot{min-width:0;min-height:315px}
 .site-comparison-plot.chart-empty{min-height:0}
 @media(max-width:950px){.site-comparison-grid,.site-comparison-charts,.site-comparison-filters{grid-template-columns:minmax(0,1fr)}}
@@ -82,3 +105,29 @@ body[data-view="holocene"] .hero{display:none}
 .holocene-popup small{color:#6f858e;font-size:10px;line-height:1.5;margin-top:3px}
 .group-map-panel .leaflet-control-attribution{font-size:9px}
 @media(max-width:740px){#holocene-map,.holocene-chart{height:320px}.holocene-chart-panel{padding:14px}.holocene-selected-panel .group-measurement-heading{flex-direction:column;gap:10px}}
+
+.source-coverage-controls {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.source-coverage-controls label {color:var(--muted);font-size:12px}
+.source-coverage-controls select {
+  padding:9px 12px;
+  border:1px solid #cedfe5;
+  border-radius:8px;
+  background:#f8fbfc;
+  color:var(--ink);
+}
+.source-coverage-panel tbody th {
+  position:static;
+  background:transparent;
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:normal;
+  text-transform:none;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.source-coverage-panel td .text-button {padding:0;white-space:nowrap}

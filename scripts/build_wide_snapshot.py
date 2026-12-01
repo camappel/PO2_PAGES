@@ -182,12 +182,12 @@ def new_record(core, source_name):
     }
 
 
-def ensure_point(record, key, age, depth, source_row):
+def ensure_point(record, key, age, depth, source_row, review_metadata=()):
     if key in record["point_by_sample"]:
         return record["point_by_sample"][key]
     index = len(record["point_meta"])
     record["point_by_sample"][key] = index
-    record["point_meta"].append([age, depth, source_row, 0, None])
+    record["point_meta"].append([age, depth, source_row, 0, *review_metadata] if review_metadata else [age, depth, source_row, 0, None])
     return index
 
 
@@ -203,7 +203,7 @@ def finalize_record(record, site_id):
         series[field] = values
         proxy_counts[field] = len(values)
     undated = {
-        field: sorted(values.values(), key=lambda point: point[0])
+        field: sorted(values.values(), key=lambda point: (point[0] is None, point[0] or 0))
         for field, values in sorted(record["undated"].items())
     }
     record_id = Path(record["source_name"]).stem
@@ -244,7 +244,7 @@ def finalize_record(record, site_id):
     }
 
 
-def build(source, selected_cores):
+def build(source, selected_cores, audit=None):
     workbook = load_workbook(source, read_only=True, data_only=True)
     categories = category_columns(workbook)
     sheet = workbook[WIDE_SHEET]
@@ -274,17 +274,23 @@ def build(source, selected_cores):
     if missing_proxy_columns:
         raise ValueError(f"README proxy columns absent from wide sheet: {missing_proxy_columns}")
 
-    selected_cores = tuple(selected_cores)
+    selected_cores = None if selected_cores is None else set(selected_cores)
     records = collections.OrderedDict()
     sites = {}
     for source_row, row in enumerate(rows, start=3):
+        if len(row) < len(headers):
+            row += (None,) * (len(headers) - len(row))
         core = text(row[indices["Core_ID"]])
-        if core not in selected_cores:
+        if not core or (selected_cores is not None and core not in selected_cores):
             continue
         source_name = text(row[indices["Spreadsheet_name"]])
         if not source_name:
+            if audit is not None:
+                audit["rows_without_source"] += 1
             continue
         key = (core, source_name)
+        if audit is not None:
+            audit["source_rows"][key] += 1
         record = records.setdefault(key, new_record(core, source_name))
 
         reference = text(row[indices["Full_reference"]], 4000)
@@ -299,8 +305,9 @@ def build(source, selected_cores):
         age = round(age_raw / 1000, 4) if age_raw is not None else None
         sample_id = text(row[indices.get("Sample_ID", -1)]) if "Sample_ID" in indices else ""
         sample_key = (
-            sample_id
-            or f"{text(row[indices.get('Core_sample_label', -1)])}|{age_raw}|{depth}"
+            source_row
+            if audit is not None
+            else sample_id or f"{text(row[indices.get('Core_sample_label', -1)])}|{age_raw}|{depth}"
         )
         values = {}
         for base, definition in categories.items():
@@ -313,13 +320,26 @@ def build(source, selected_cores):
             error = number(row[error_index]) if error_index is not None else None
             unit = unit_for(base, row, indices, units)
             values[observed_field] = (value, error, unit, base, index + 1, definition)
-        if not values:
+        if not values or (audit is None and age is None and depth is None):
+            if audit is not None:
+                audit["rows_without_plottable_values"][key] += 1
             continue
+        if audit is not None and age is None and depth is None:
+            audit["unpositioned_observations"] += len(values)
+
+        review_metadata = ()
+        if audit is not None:
+            audit["plottable_rows"][key] += 1
+            hole = text(row[indices["Core_hole"]]) if "Core_hole" in indices else ""
+            sample_label = text(row[indices["Core_sample_label"]]) if "Core_sample_label" in indices else ""
+            if hole and hole.casefold() not in ("n/a", "missing"):
+                audit["holes"][key].add(hole)
+            review_metadata = (age_raw, hole, sample_label, sample_id)
 
         if age is not None:
-            point_index = ensure_point(record, sample_key, age, depth, source_row)
+            point_index = ensure_point(record, sample_key, age, depth, source_row, review_metadata)
             for observed_field, (value, error, unit, base, column, definition) in values.items():
-                point = [age, round(value, 8), point_index]
+                point = [age, value if audit is not None else round(value, 8), point_index]
                 if error is not None and error >= 0:
                     point.append(error)
                 signature = tuple(point)
@@ -342,9 +362,9 @@ def build(source, selected_cores):
                         "measurement": observed_field,
                         "value": round(value, 8),
                     }
-        elif depth is not None:
+        else:
             for observed_field, (value, error, unit, base, column, definition) in values.items():
-                point = [depth, round(value, 8), source_row, 0, error]
+                point = [depth, value if audit is not None else round(value, 8), source_row, 0, error, *review_metadata[1:]]
                 signature = tuple(point)
                 if signature not in record["undated"][observed_field]:
                     record["undated"][observed_field][signature] = point
@@ -364,12 +384,29 @@ def build(source, selected_cores):
                 "record_ids": [],
             },
         )
+        if audit is not None:
+            site = sites[core]
+            for field, header in (("latitude", "Latitude"), ("longitude", "Longitude"), ("water_depth_m", "Water_depth")):
+                value = number(row[indices[header]])
+                if value is None:
+                    continue
+                if field == "water_depth_m":
+                    value = abs(value)
+                if site[field] is None:
+                    site[field] = value
+                elif abs(value - site[field]) > (1 if field == "water_depth_m" else 0.01):
+                    audit["coordinate_conflicts"][core].add(field)
     output_records = []
     sources = []
-    for (core, _), record in records.items():
+    for (core, source_name), record in records.items():
+        if not record["series"] and not record["undated"]:
+            continue
         site = sites[core]
         site_id = f"PO2-{core}"
         finalized = finalize_record(record, site_id)
+        if audit is not None:
+            finalized["id"] = f"v2:{core}:{finalized['id']}"
+            finalized["coreHoles"] = sorted(audit["holes"][core, source_name])
         output_records.append(finalized)
         if finalized["id"] not in site["record_ids"]:
             site["record_ids"].append(finalized["id"])
@@ -385,11 +422,16 @@ def build(source, selected_cores):
         )
 
     registry_sites = []
-    for core in selected_cores:
+    for core in sorted(sites if selected_cores is None else selected_cores):
         site = sites.get(core)
         if not site:
             continue
-        override = SITE_OVERRIDES.get(core, {})
+        override = SITE_OVERRIDES.get(core, {}) if audit is None else {}
+        latitude = override.get("latitude", site["latitude"])
+        longitude = override.get("longitude", site["longitude"])
+        coordinate_conflict = audit is not None and bool(
+            audit["coordinate_conflicts"].get(core, set()) & {"latitude", "longitude"}
+        )
         registry_sites.append(
             {
                 "site_id": f"PO2-{core}",
@@ -397,16 +439,17 @@ def build(source, selected_cores):
                 "aliases": [core],
                 "region": site["ocean"],
                 "basin": site["sea"],
-                "latitude": override.get("latitude", site["latitude"]),
-                "longitude": override.get("longitude", site["longitude"]),
+                "latitude": latitude,
+                "longitude": longitude,
                 "water_depth_m": override.get("water_depth_m", site["water_depth_m"]),
-                "location_status": override.get("location_status", "provisional"),
+                "location_status": "conflict" if coordinate_conflict else override.get("location_status", "provisional"),
                 "identity_status": "provisional",
                 "map_ready": (
-                    site["latitude"] is not None
-                    and site["longitude"] is not None
-                    and abs(site["latitude"]) <= 90
-                    and abs(site["longitude"]) <= 180
+                    not coordinate_conflict
+                    and latitude is not None
+                    and longitude is not None
+                    and abs(latitude) <= 90
+                    and abs(longitude) <= 180
                 ),
                 "record_ids": site["record_ids"],
                 "location_source": override.get("location_source", ""),
@@ -430,7 +473,7 @@ def build(source, selected_cores):
     payload = {
         "source": "Harmonized Wide_format_allsamples.xlsx; proxy fields grouped by README Category",
         "publicationScope": {
-            "cores": list(selected_cores),
+            "cores": [site["canonical_label"] for site in registry_sites],
             "siteIds": [site["site_id"] for site in registry_sites],
             "recordIds": [record["id"] for record in output_records],
         },
@@ -494,8 +537,31 @@ def main():
         dest="cores",
         help="Core_ID to include; repeat the option for more than one core",
     )
+    parser.add_argument("--all-cores", action="store_true", help="Include all core labels from the workbook")
     args = parser.parse_args()
-    payload = build(args.source, tuple(args.cores or DEFAULT_CORES))
+    if args.all_cores and args.cores:
+        parser.error("Use --all-cores or --core")
+    audit = None
+    if args.all_cores:
+        audit = {
+            "source_rows": collections.Counter(),
+            "plottable_rows": collections.Counter(),
+            "rows_without_plottable_values": collections.Counter(),
+            "rows_without_source": 0,
+            "unpositioned_observations": 0,
+            "holes": collections.defaultdict(set),
+            "coordinate_conflicts": collections.defaultdict(set),
+        }
+    payload = build(args.source, None if args.all_cores else args.cores or DEFAULT_CORES, audit)
+    if audit is not None:
+        print(json.dumps({
+            "workbook_core_labels": len({core for core, _ in audit["source_rows"]}),
+            "workbook_sample_rows": sum(audit["source_rows"].values()),
+            "rows_without_plottable_values": sum(audit["rows_without_plottable_values"].values()),
+            "numeric_observations_without_age_or_depth": audit["unpositioned_observations"],
+            "rows_without_source": audit["rows_without_source"],
+            "coordinate_conflicts_held_off_map": sum(site["location_status"] == "conflict" for site in payload["registry"]["sites"]),
+        }))
     snapshot, parts = write_parts(payload)
     print(
         json.dumps(

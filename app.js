@@ -1,9 +1,11 @@
 const $ = (selector) => document.querySelector(selector);
-let dataset, records;
+let dataset, records, recordsById;
 const fmt = (n) => new Intl.NumberFormat('en-GB').format(n);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const proxyLabel = (name) => name.replaceAll('_', ' ');
-const activeProxies = record => Object.keys(record.series).filter(name => record.series[name].length);
+const activeProxies = record => [...new Set([
+  ...Object.keys(record.series), ...Object.keys(record.undatedSeries || {}),
+])].filter(name => record.series[name]?.length || record.undatedSeries?.[name]?.length);
 
 function showView(name) {
   document.body.dataset.view = name;
@@ -13,7 +15,8 @@ function showView(name) {
     if (el.dataset.view === name) el.setAttribute('aria-current', 'page');
     else el.removeAttribute('aria-current');
   });
-  if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+  const hash = name === 'site-comparison' ? '#core-comparison' : `#${name}`;
+  if (location.hash !== hash) history.replaceState(null, '', hash);
   window.scrollTo({top: 0, behavior: 'smooth'});
   if (name === 'holocene') window.PO2Holocene?.show();
   if (name === 'groups' && typeof groupViewShown === 'function') groupViewShown();
@@ -22,10 +25,10 @@ function showView(name) {
 
 function renderMetrics() {
   const metrics = [
-    ['Source records', records.length, 'Workbooks and archive records', '#61a6bd'],
-    ['Core labels', new Set(records.map(r => r.core)).size, 'Supplied IDs; not yet harmonised', '#dc9e4a'],
+    ['Core–source records', records.length, 'One record per core and source workbook', '#61a6bd'],
+    ['Core labels', dataset.registry.sites.length, 'Distinct core labels in the dataset', '#dc9e4a'],
     ['Dated rows', records.reduce((n,r) => n+r.dated,0), 'Age values with known units', '#84bcb1'],
-    ['Numeric fields', new Set(records.flatMap(activeProxies)).size, 'Measurements and taxa with dated values', '#577fad'],
+    ['Numeric fields', new Set(records.flatMap(activeProxies)).size, 'Measurements and taxa with numeric values', '#577fad'],
   ];
   $('#metrics').innerHTML = metrics.map(([label,value,foot,color]) => `<div class="metric" style="--accent:${color}"><div class="metric-label">${label}</div><div class="metric-value">${fmt(value)}</div><div class="metric-foot">${foot}</div></div>`).join('');
 }
@@ -46,9 +49,11 @@ function renderAgeCoverage() {
   $('#age-chart').innerHTML = bins.map((age,i) => `<div class="age-col" title="${age === 200 ? 'Over 200 ka' : age+'–'+(age+10)+' ka'}: ${fmt(counts[age])} dated rows"><div class="age-bar" style="height:${Math.max(2,counts[age]/max*100)}%"></div><label>${age === 200 ? '200+' : age}</label></div>`).join('');
 }
 
-function renderTable() {
+function renderTable(sourceFile = null) {
   const term = $('#record-search').value.trim().toLowerCase();
-  const listed = records.filter(record => `${record.core} ${record.file}`.toLowerCase().includes(term))
+  const listed = records.filter(record => sourceFile === null
+    ? `${record.core} ${record.file}`.toLowerCase().includes(term)
+    : record.file === sourceFile)
     .sort((a,b) => b.dated-a.dated || a.file.localeCompare(b.file));
   const sources = new Map((dataset.registry?.source_records || []).map(record => [record.record_id,record]));
   $('#record-rows').innerHTML = listed.map(record => {
@@ -60,8 +65,59 @@ function renderTable() {
       <td>${fmt(record.dated)}</td><td>${ages}</td>
       <td><span class="chip">${fmt(fields)} ${fields===1?'type':'types'}</span></td><td>${link}</td></tr>`;
   }).join('') || '<tr><td colspan="5">No source records match this search.</td></tr>';
-  $('#record-count').textContent = term ?
-    `${fmt(listed.length)} of ${fmt(records.length)} source records` : `${fmt(records.length)} source records`;
+  $('#record-count').textContent = term
+    ? `${fmt(listed.length)} of ${fmt(records.length)} core–source records`
+    : `${fmt(records.length)} core–source records`;
+}
+
+function initSourceTable() {
+  const sources = new Map();
+  for (const record of records) {
+    if (!sources.has(record.file)) {
+      sources.set(record.file, {name: record.file, cores: new Set(), dated: 0});
+    }
+    const source = sources.get(record.file);
+    for (const core of record.coreLabels?.length ? record.coreLabels : [record.core]) {
+      source.cores.add(core);
+    }
+    source.dated += record.dated;
+  }
+
+  const search = $('#source-workbook-search');
+  const sort = $('#source-workbook-sort');
+  const rows = $('#source-workbook-rows');
+  const render = () => {
+    const term = search.value.trim().toLowerCase();
+    const listed = [...sources.values()].filter(source =>
+      source.name.toLowerCase().includes(term) ||
+      [...source.cores].some(core => core.toLowerCase().includes(term)));
+    listed.sort((a, b) => {
+      if (sort.value === 'cores' && a.cores.size !== b.cores.size) return b.cores.size - a.cores.size;
+      if (sort.value === 'dated' && a.dated !== b.dated) return b.dated - a.dated;
+      return a.name.localeCompare(b.name);
+    });
+    rows.innerHTML = listed.map(({name, cores, dated}) => `<tr>
+      <th scope="row">${esc(name)}</th>
+      <td>${fmt(cores.size)}</td>
+      <td>${fmt(dated)}</td>
+      <td><button type="button" class="text-button" data-source-workbook="${esc(name)}"
+        aria-label="View core records for ${esc(name)}">View core records</button></td>
+    </tr>`).join('') || '<tr><td colspan="4">No workbooks match this search.</td></tr>';
+    const count = term ? `${fmt(listed.length)} of ${fmt(sources.size)}` : fmt(sources.size);
+    $('#source-workbook-count').textContent = `${count} source workbook${sources.size === 1 ? '' : 's'}`;
+  };
+
+  search.addEventListener('input', render);
+  sort.addEventListener('change', render);
+  rows.addEventListener('click', event => {
+    const button = event.target.closest('button[data-source-workbook]');
+    if (!button) return;
+    const coreSearch = $('#record-search');
+    coreSearch.value = button.dataset.sourceWorkbook;
+    renderTable(coreSearch.value);
+    coreSearch.focus();
+  });
+  render();
 }
 
 const statusLabel = value => ({archive_matched:'Archive matched',missing:'Missing location',conflict:'Location conflict',reviewed:'Reviewed',needs_review:'Identity needs review',provisional:'Provisional identity'}[value] || value);
@@ -84,7 +140,7 @@ function sampleDepthWarning(record) {
   return '';
 }
 function linkedSourceRecords(site) {
-  return (site?.record_ids || []).map(id => records.find(r => r.id === id)).filter(Boolean);
+  return (site?.record_ids || []).map(id => recordsById.get(id)).filter(Boolean);
 }
 function pointBelongsToSite(record, pointIndex, siteId) {
   if ((record.siteIds || []).length === 1) return record.siteIds[0] === siteId;
@@ -106,7 +162,7 @@ function followRoute() {
   const path = location.hash.slice(1);
   if (path === 'holocene') showView('holocene');
   else if (path === 'groups') showView('groups');
-  else if (['compare','site-comparison'].includes(path) && window.PO2SiteComparison?.available()) showView('site-comparison');
+  else if (['compare','site-comparison','core-comparison'].includes(path) && window.PO2SiteComparison?.available()) showView('site-comparison');
   else showView('overview');
 }
 
@@ -116,7 +172,7 @@ async function start() {
     const embedded = document.getElementById('po2-data');
     if (embedded) dataset = JSON.parse(embedded.textContent);
     else {
-      const response = await fetch('./data.json?v=holocene-measurements-2');
+      const response = await fetch('./data.json?v=harmonization-v2');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const snapshot = await response.json();
       if (snapshot.parts) {
@@ -141,13 +197,15 @@ async function start() {
       }
     }
     records = dataset.records;
+    recordsById = new Map(records.map(record => [record.id, record]));
     initGroupExplorer();
     renderMetrics();
     renderProxyCoverage();
     renderAgeCoverage();
     renderTable();
+    initSourceTable();
     window.PO2SiteComparison?.init();
-    $('#record-search').addEventListener('input', renderTable);
+    $('#record-search').addEventListener('input', () => renderTable());
     window.addEventListener('hashchange', followRoute);
     $('#loading').hidden = true;
     followRoute();
