@@ -131,3 +131,32 @@ body[data-view="holocene"] .hero{display:none}
   overflow-wrap:anywhere;
 }
 .source-coverage-panel td .text-button {padding:0;white-space:nowrap}
+
+/* Download and About PO2 */
+body:is([data-view="about"],[data-view="download"],[data-view="glossary"]) :is(.hero,#loading){display:none}
+#about,#download,#glossary{padding-top:28px}
+.about-panel{margin-bottom:18px}
+:is(#about,#glossary) .prose ol,:is(#about,#glossary) .prose ul{margin:0 0 11px;padding-left:20px;font-size:13px;color:#5c7582}
+:is(#about,#glossary) .prose li+li{margin-top:7px}
+:is(#about,#glossary) .prose strong{color:var(--ink)}
+#about .callout{margin:16px 0 0}
+#about .callout p{font-size:12px;color:inherit}
+#about .about-warning{background:#fcf0db;border-left-color:var(--orange);color:#744617}
+#about .about-warning strong{color:inherit}
+.about-list{margin:0 0 14px;font-size:13px}
+.about-list dt{font-size:11px;font-weight:750;color:#567381}
+.about-list dd{margin:2px 0 12px;color:#5c7582;overflow-wrap:anywhere}
+#about .callout .chip{font-size:10px;background:#fff}
+.brand-logo{display:block;height:58px;width:auto;padding:4px 7px;background:#fff;border-radius:8px}
+footer{align-items:center}
+.pages-logo img{display:block;height:44px;width:auto}
+.glossary-wrap{max-height:none}
+#glossary table{min-width:680px}
+#glossary td{vertical-align:top}
+#glossary td:first-child{width:27%}
+#glossary td small{white-space:normal;overflow-wrap:anywhere}
+#glossary .glossary-group th{position:static;background:#eaf4f7;color:#315c76}
+#glossary .chip{white-space:nowrap}
+#glossary .glossary-semi{background:#fcf0db;color:#744617}
+#glossary .glossary-quantitative{background:#dff1e6;color:#245c3c}
+#glossary .glossary-complementary{background:#eceff1;color:#54666f}

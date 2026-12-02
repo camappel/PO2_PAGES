@@ -162,12 +162,16 @@ function followRoute() {
   const path = location.hash.slice(1);
   if (path === 'holocene') showView('holocene');
   else if (path === 'groups') showView('groups');
+  else if (['glossary','download','about'].includes(path)) showView(path);
   else if (['compare','site-comparison','core-comparison'].includes(path) && window.PO2SiteComparison?.available()) showView('site-comparison');
   else showView('overview');
 }
 
 async function start() {
   document.querySelectorAll('.nav-item').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
+  // These tabs need no data, so show them without waiting for the snapshot.
+  if (['#glossary','#download','#about'].includes(location.hash)) followRoute();
+  window.addEventListener('hashchange', followRoute);
   try {
     const embedded = document.getElementById('po2-data');
     if (embedded) dataset = JSON.parse(embedded.textContent);
@@ -206,7 +210,6 @@ async function start() {
     initSourceTable();
     window.PO2SiteComparison?.init();
     $('#record-search').addEventListener('input', () => renderTable());
-    window.addEventListener('hashchange', followRoute);
     $('#loading').hidden = true;
     followRoute();
   } catch (error) {

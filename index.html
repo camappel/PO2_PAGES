@@ -6,12 +6,12 @@
   <meta name="description" content="PO2 proxy collection explorer with Florent’s harmonization v2 sediment-core records.">
   <title>PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=core-comparison-2">
+  <link rel="stylesheet" href="./styles.css?v=about-4">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">P<span>O</span><sub>2</sub></span><span class="brand-name">Proxy Explorer<small>PO2 proxy database</small></span></div>
+    <div class="brand"><img class="brand-logo" src="./PO2%20logo.svg" alt="PO2 Past Ocean Oxygenation" width="127" height="50"><span class="brand-name">Proxy Explorer<small>PO2 proxy database</small></span></div>
     <span class="top-status"><i></i> Florent’s harmonization v2</span>
   </header>
   <div class="shell">
@@ -22,6 +22,9 @@
         <button class="nav-item" data-view="groups"><span class="nav-icon">◎</span> Proxy groups &amp; map</button>
         <button class="nav-item" data-view="holocene"><span class="nav-icon">◷</span> Holocene</button>
         <button class="nav-item" data-view="site-comparison"><span class="nav-icon">⇆</span> Core comparison</button>
+        <button class="nav-item" data-view="download"><span class="nav-icon">⇩</span> Download</button>
+        <button class="nav-item" data-view="glossary"><span class="nav-icon">≡</span> Proxy glossary</button>
+        <button class="nav-item" data-view="about"><span class="nav-icon">ⓘ</span> About PO2</button>
       </nav>
       <div class="sidebar-note"><strong>Built from PO2 source records</strong><p>Each source record stays traceable to its core and reference. Values shown here are provisional.</p></div>
     </aside>
@@ -204,7 +207,140 @@
         </div>
         <p class="group-method-note">Each point uses the age supplied by its source record. Age models are shown as published and have not been aligned. Sample depth is measured into the sediment core.</p>
       </section>
-      <footer>PO2 Proxy Explorer <span>Florent’s harmonization v2</span></footer>
+      <section id="download" class="view" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow dark">FULL DATASET</p><h2>Download</h2></div>
+          <span class="section-tag">Work in progress</span>
+        </div>
+        <article class="panel prose about-panel">
+          <h3>Coming soon</h3>
+          <p>You will be able to download the full PO2 dataset here. We are still harmonizing the data, so this download is not available yet.</p>
+          <p>In the meantime, you can download selected observations from the Proxy groups &amp; map and Holocene tabs.</p>
+        </article>
+      </section>
+      <section id="glossary" class="view" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow dark">HOW TO READ THE PROXIES</p><h2>Proxy glossary</h2></div>
+          <span class="section-tag">Draft</span>
+        </div>
+        <p class="intro">A short guide to the proxies in the current dataset: what each one shows, where it records oxygen and how precisely.</p>
+        <article class="panel about-panel">
+          <div class="table-wrap glossary-wrap">
+            <table aria-label="Proxy glossary">
+              <thead><tr><th scope="col">Proxy / dataset field</th><th scope="col">What it shows</th><th scope="col">Where it records oxygen</th><th scope="col">Type</th></tr></thead>
+              <tbody>
+                <tr class="glossary-group"><th scope="rowgroup" colspan="4">Redox-sensitive metals</th></tr>
+                <tr><td>Authigenic uranium<small>aU</small></td><td>Uranium that precipitated in the sediment from seawater. Higher values suggest lower oxygen, but a greater supply of organic carbon can have the same effect.</td><td>Pore water (in sediment)</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Uranium<small>U, U_Al</small></td><td>Total uranium, also given relative to aluminium to account for land-derived material. Enrichment suggests reducing sediments.</td><td>Pore water (in sediment)</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Rhenium<small>Re</small></td><td>Dissolved in oxygenated seawater and enriched in reducing sediments.</td><td>Pore water (in sediment)</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Molybdenum<small>Mo, Mo_Al</small></td><td>Enrichment points to sulfidic conditions, especially when uranium or rhenium is enriched too.</td><td>Bottom water and pore water</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Manganese<small>Mn, Mn_Al</small></td><td>Forms solid oxides where oxygen is present and dissolves where it is low. It can move within the sediment after deposition.</td><td>Bottom water and pore water</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Cobalt flux<small>Co_flux</small></td><td>Dissolved cobalt is high in oxygen-deficient zones. A higher flux to pelagic sediments suggests these zones were larger.</td><td>Water column</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Uranium-238 and thorium-232<small>238U, 232Th</small></td><td>Used to separate authigenic uranium from uranium supplied by land-derived material.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr><td>Thorium and aluminium<small>Th, Al</small></td><td>Indicate land-derived material and are used to normalize other metals.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr class="glossary-group"><th scope="rowgroup" colspan="4">Nitrogen</th></tr>
+                <tr><td>Bulk sediment δ¹⁵N<small>d15N_bulk</small></td><td>Higher values can reflect more denitrification in oxygen-deficient zones. Nitrogen sources and alteration in the sediment also affect it.</td><td>Water column</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Nitrogen content<small>N_content</small></td><td>Amount of nitrogen in the sediment, used to help interpret δ¹⁵N.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr class="glossary-group"><th scope="rowgroup" colspan="4">Biomarkers</th></tr>
+                <tr><td>Ladderanes<small>Total_ladderane, C18-3, C18-5, C20-3 and C20-5_Ladderane_FA</small></td><td>Lipids made by anammox bacteria, which live in very low-oxygen water. They degrade over time, so they suit younger sediments.</td><td>Water column</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>BHT isomer<small>BHT_isomer, BHT_isomer_peakarea</small></td><td>Lipid made by marine anammox bacteria. It is better preserved than ladderanes, so it can be used further back in time.</td><td>Water column</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>C37 alkenones<small>C37</small></td><td>Lipids made by haptophyte algae. Their amount depends on productivity and on preservation, which improves when bottom-water oxygen is low.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr class="glossary-group"><th scope="rowgroup" colspan="4">Planktic foraminifera</th></tr>
+                <tr><td><em>Globorotaloides hexagonus</em> abundance<small>Globorotaloides_hexagonus_abundance</small></td><td>A planktic species that lives in low-oxygen water. Its presence suggests an overlying oxygen minimum zone.</td><td>Water column</td><td><span class="chip glossary-qualitative">Qualitative</span></td></tr>
+                <tr class="glossary-group"><th scope="rowgroup" colspan="4">Benthic foraminifera assemblages</th></tr>
+                <tr><td>Bottom-water oxygen estimate<small>BWO_BF_ml_l</small></td><td>Oxygen concentration (ml/l) estimated from benthic foraminifera.</td><td>Bottom water</td><td><span class="chip glossary-quantitative">Quantitative</span></td></tr>
+                <tr><td>Bottom-water oxygen index<small>BWO_index</small></td><td>Index of relative bottom-water oxygen based on benthic foraminifera.</td><td>Bottom water</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Low-oxygen indicator species<small>Low_O2_indicator_benthics</small></td><td>Percentage of benthic foraminifera that indicate low oxygen. A higher share suggests lower oxygen.</td><td>Bottom water and pore water</td><td><span class="chip glossary-semi">Semi-quantitative</span></td></tr>
+                <tr><td>Shannon index<small>Shannon_index</small></td><td>Diversity of the benthic foraminifera. Low diversity can reflect low oxygen, but food supply also matters.</td><td>Bottom water</td><td><span class="chip glossary-qualitative">Qualitative</span></td></tr>
+                <tr class="glossary-group"><th scope="rowgroup" colspan="4">Productivity indicators</th></tr>
+                <tr><td>Total organic carbon<small>TOC</small></td><td>Reflects productivity, preservation and dilution by other sediment.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr><td>Biogenic silica<small>Biogenic_silica</small></td><td>Remains of siliceous organisms such as diatoms and radiolarians.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr><td>Calcium carbonate<small>Calcium_carbonate</small></td><td>Mostly shells of calcifying organisms. Also affected by dissolution and dilution.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+                <tr><td>Barium and excess barium<small>Ba, Ba_xs</small></td><td>Excess barium (the part not derived from land) reflects the rain of organic carbon from the surface ocean.</td><td>Not a direct oxygen proxy</td><td><span class="chip glossary-complementary">Complementary</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="panel prose about-panel">
+          <h3>Further reading</h3>
+          <p>For more on these proxies and their limitations, see the review by Hoogakker et al. (2025).</p>
+          <ul>
+            <li>Hoogakker, B. A. A., et al. (2025). Reviews and syntheses: Review of proxies for low-oxygen paleoceanographic reconstructions. <em>Biogeosciences</em>, 22, 863–957. <a href="https://doi.org/10.5194/bg-22-863-2025" target="_blank" rel="noopener">https://doi.org/10.5194/bg-22-863-2025</a></li>
+          </ul>
+        </article>
+      </section>
+      <section id="about" class="view" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow dark">PAST OCEAN OXYGENATION</p><h2>About PO2</h2></div>
+          <span class="section-tag">PAGES working group</span>
+        </div>
+        <div class="grid-two">
+          <article class="panel prose">
+            <h3>Who we are</h3>
+            <p>Past Ocean Oxygenation (PO2) is a working group of <a href="https://pastglobalchanges.org/" target="_blank" rel="noopener">PAGES (Past Global Changes)</a>. It studies how the amount of oxygen dissolved in seawater changed naturally in the geological past, and what controlled it: climate, productivity and ocean circulation. It also looks at how the oxygen cycle is linked to carbon, nitrogen, phosphorus and iron.</p>
+          </article>
+          <article class="panel prose">
+            <h3>Motivation</h3>
+            <p>Today’s oceans are losing oxygen, and that loss is expected to continue over the next century, with consequences for marine ecosystems and the carbon cycle. Over longer timescales, though, projections disagree. Sediment records of past warm periods and climate transitions show how ocean oxygen responds to warming in practice.</p>
+          </article>
+        </div>
+        <article class="panel prose about-panel">
+          <h3>Our goals</h3>
+          <ol>
+            <li>Find out how the last glacial period and the deglaciation changed oxygen levels and their distribution across the global ocean.</li>
+            <li>Work out what notable hypoxic events in Earth’s past suggest about the future.</li>
+            <li>Test whether human activity has changed what drives coastal hypoxia in the Common Era.</li>
+          </ol>
+        </article>
+        <article class="panel prose about-panel">
+          <h3>About this dashboard</h3>
+          <p>The PO2 Proxy Explorer brings together the working group’s global compilation of proxy records for marine oxygenation and productivity. It covers both the water column and pore waters. The compilation includes:</p>
+          <ul>
+            <li><strong>A broad range of proxy groups:</strong> redox-sensitive metals, benthic and planktic foraminifera, <em>Globorotaloides hexagonus</em>, nitrogen isotopes, biomarkers, productivity indicators, sediment characteristics, radiolarian/diatom abundance, metazoan assemblages, magnetofossils and other proxies</li>
+            <li><strong>New records compiled by PO2 members,</strong> harmonized with four existing compilations: ForCenS, ForCenS-LGM, Triton and NICOPP</li>
+          </ul>
+          <p>Each value can be traced back to its core and its original publication.</p>
+          <p><strong>What the proxies can tell you.</strong> Proxies differ in where they record oxygen (in the water column, in bottom water at the seafloor or in pore water within the sediment) and in how precisely they record it:</p>
+          <ul>
+            <li><strong>Qualitative</strong> proxies indicate the presence of low-oxygen conditions or the direction of change, but not its size. Example: <em>Globorotaloides hexagonus</em> abundance.</li>
+            <li><strong>Semi-quantitative</strong> proxies indicate relative changes, such as more or less oxygen, but not absolute concentrations. Examples: authigenic uranium and bulk sediment δ¹⁵N.</li>
+            <li><strong>Quantitative</strong> proxies give an estimated oxygen concentration. Only a few records do this, such as bottom-water oxygen calculated from benthic foraminifera.</li>
+            <li><strong>Complementary</strong> measurements are not oxygen proxies on their own. They help interpret the others, for example by indicating productivity or sediment supply.</li>
+          </ul>
+          <p>Most oxygen proxies in the database are qualitative or semi-quantitative, and many also respond to other factors, such as productivity. Please read the <a href="#glossary">proxy glossary</a> and the data flags before you interpret the records.</p>
+          <p><strong>Time slices:</strong> the Holocene is defined as 0–4 ka and the Last Glacial Maximum as 19–23 ka.</p>
+          <div class="callout about-warning"><span aria-hidden="true">⚠️</span><p><strong>The data are provisional.</strong> Harmonization is still in progress, and values and record counts may change between versions. Current version: Harmonization v2, 2 December 2026.</p></div>
+        </article>
+        <article class="panel prose about-panel">
+          <h3>How to cite</h3>
+          <p>If you use these data, please cite: <span class="chip pending">Data citation and DOI to be determined</span></p>
+          <p>Please also cite the original publications for each record you use; they are listed in the Proxy groups &amp; map download.</p>
+        </article>
+        <div class="grid-two">
+          <article class="panel prose">
+            <h3>Team</h3>
+            <p>PO2 brings together more than 28 researchers from around the world.</p>
+            <dl class="about-list">
+              <dt>Leads</dt><dd>Babette Hoogakker (Heriot-Watt University) and Catherine Davis (North Carolina State University)</dd>
+              <dt>Steering group</dt><dd>Alexandra Auderset, Patrick Blaser, Xiaoyi (Gloria) Guo, Anya Hess, David Naafs, Katrin Meissner, Christopher Somes</dd>
+              <dt>Data stewardship and harmonization</dt><dd>Florent Fayolle, Lingle Chen, Rachel Alcorn</dd>
+              <dt>Dashboard development</dt><dd>Cameron Appel, Lingle Chen, Alexandra Auderset</dd>
+            </dl>
+            <p>PO2 data stewardship is supported by a PAGES Data Stewardship Scholarship.</p>
+          </article>
+          <article class="panel prose">
+            <h3>Get involved</h3>
+            <dl class="about-list">
+              <dt>Follow our work</dt><dd><a href="https://listserv.unibe.ch/mailman/listinfo/po2.pages" target="_blank" rel="noopener">Join the PO2 mailing list</a> or follow updates on the <a href="https://pastglobalchanges.org/po2" target="_blank" rel="noopener">PAGES PO2 page</a></dd>
+              <dt>Instagram</dt><dd><a href="https://www.instagram.com/po2_pages/" target="_blank" rel="noopener">@po2_pages</a></dd>
+              <dt>LinkedIn</dt><dd>past-oceanoxygenation</dd>
+              <dt>Have data to contribute?</dt><dd><span class="chip pending">Submission link to be determined</span></dd>
+              <dt>Contact</dt><dd>Catherine Davis (<a href="mailto:cdavis24@ncsu.edu">cdavis24@ncsu.edu</a>)<br>Babette Hoogakker (<a href="mailto:B.Hoogakker@hw.ac.uk">B.Hoogakker@hw.ac.uk</a>)</dd>
+            </dl>
+          </article>
+        </div>
+      </section>
+      <footer>PO2 Proxy Explorer <a class="pages-logo" href="https://pastglobalchanges.org/po2" target="_blank" rel="noopener"><img src="./PAGES%20logo.gif" alt="PAGES Past Global Changes" width="95" height="44"></a> <span>Florent’s harmonization v2</span></footer>
     </main>
   </div>
   <script src="./vendor/leaflet.js"></script>
@@ -213,6 +349,6 @@
   <script src="./holocene-explorer.js?v=holocene-groups-5"></script>
   <script src="./group-explorer.js?v=harmonization-v2-1"></script>
   <script src="./site-comparison.js?v=core-comparison-2"></script>
-  <script src="./app.js?v=core-comparison-1"></script>
+  <script src="./app.js?v=about-4"></script>
 </body>
 </html>
