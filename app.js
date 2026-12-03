@@ -18,7 +18,7 @@ function showView(name) {
   const hash = name === 'site-comparison' ? '#core-comparison' : `#${name}`;
   if (location.hash !== hash) history.replaceState(null, '', hash);
   window.scrollTo({top: 0, behavior: 'smooth'});
-  if (name === 'holocene') window.PO2Holocene?.show();
+  if (name === 'holo-lgm') window.PO2HoloceneLGM?.show();
   if (name === 'groups' && typeof groupViewShown === 'function') groupViewShown();
   if (name === 'site-comparison') window.PO2SiteComparison?.show();
 }
@@ -160,7 +160,7 @@ function siteSampleRows(record, siteId) {
 
 function followRoute() {
   const path = location.hash.slice(1);
-  if (path === 'holocene') showView('holocene');
+  if (['holo-lgm', 'holocene'].includes(path)) showView('holo-lgm');
   else if (path === 'groups') showView('groups');
   else if (['glossary','download','about'].includes(path)) showView(path);
   else if (['compare','site-comparison','core-comparison'].includes(path) && window.PO2SiteComparison?.available()) showView('site-comparison');

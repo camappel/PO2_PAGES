@@ -9,11 +9,21 @@ table reports dated observations in the selected unit and age range for each
 core. Expand source records for documented issues and age-model flags. The
 known-issues checkbox filters the availability table.
 
-The **Holocene** tab reads `Wide_format_HOLOvsLGM.xlsx` and includes only the
-`HOLO_0-4ka` interval. It uses the same category, map, searchable core list and
-multi-measurement layout as Proxy groups & map, but covers the many Holocene
-core records. Each selected core has one summary value per measurement for the
-fixed Holocene interval. LGM rows are not included in this tab.
+The **Holocene–LGM** tab reads both `HOLO_0-4ka` and `LGM_19-23ka` rows from
+`Wide_format_HOLOvsLGM.xlsx`. The user chooses one category and one proxy, and
+the page displays Holocene and LGM maps using the same numerical colour scale,
+followed by a separate Holocene–LGM change map.
+
+Markers represent the mean of the available harmonized source values for each
+core and proxy. The two state maps include every available core. The change map
+includes only strict pairs with the same `Metadata_ID`, proxy, unit and
+quantification in both intervals. Change is defined as `LGM − Holocene`; positive
+values were higher during the LGM and negative values were lower during the LGM.
+The three maps share pan and zoom state so the same regions can be compared
+directly. Users can edit the Holocene/LGM limits beside their shared colour bar
+and the change-map limits beside its separate colour bar. Switching proxy
+restores both scales to Auto. Marker popups include the core's ocean/sea and
+water depth.
 
 Data retain source units, source rows and references where available. Ages are
 shown in ka BP. Coordinate conflicts stay in the core list for review and are
@@ -37,11 +47,11 @@ python3 scripts/build_wide_snapshot.py --source /path/to/Wide_format_allsamples.
 python3 scripts/build_comparison_quality.py --wide /path/to/Wide_format_allsamples.csv --metadata /path/to/Metadata.csv
 ```
 
-Build the separate Holocene snapshot with:
+Build the paired Holocene–LGM snapshot with:
 
 ```bash
-python3 scripts/build_holocene_snapshot.py
+python3 scripts/build_holo_lgm_snapshot.py
 ```
 
 Use `--source /path/to/Wide_format_HOLOvsLGM.xlsx` to read a workbook stored
-elsewhere. The generated file is `data/holocene.json`.
+elsewhere. The generated file is `data/holo_lgm.json`.

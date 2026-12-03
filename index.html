@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PO2 proxy collection explorer with Florent’s harmonization v2 sediment-core records.">
+  <meta name="description" content="PO2 proxy collection explorer with harmonized sediment-core records and paired Holocene–LGM proxy maps.">
   <title>PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=about-4">
+  <link rel="stylesheet" href="./styles.css?v=holo-lgm-merge-1">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand"><img class="brand-logo" src="./PO2%20logo.svg" alt="PO2 Past Ocean Oxygenation" width="127" height="50"><span class="brand-name">Proxy Explorer<small>PO2 proxy database</small></span></div>
-    <span class="top-status"><i></i> Florent’s harmonization v2</span>
+    <span class="top-status"><i></i> Florent’s harmonization v2 · Holocene–LGM</span>
   </header>
   <div class="shell">
     <aside class="sidebar">
@@ -20,7 +20,7 @@
       <nav aria-label="Dashboard views">
         <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
         <button class="nav-item" data-view="groups"><span class="nav-icon">◎</span> Proxy groups &amp; map</button>
-        <button class="nav-item" data-view="holocene"><span class="nav-icon">◷</span> Holocene</button>
+        <button class="nav-item" data-view="holo-lgm"><span class="nav-icon">◷</span> Holocene–LGM</button>
         <button class="nav-item" data-view="site-comparison"><span class="nav-icon">⇆</span> Core comparison</button>
         <button class="nav-item" data-view="download"><span class="nav-icon">⇩</span> Download</button>
         <button class="nav-item" data-view="glossary"><span class="nav-icon">≡</span> Proxy glossary</button>
@@ -63,6 +63,79 @@
           </div>
           <div id="source-workbook-count" class="table-footer" aria-live="polite"></div>
         </article>
+      </section>
+      <section id="holo-lgm" class="view" hidden>
+        <div class="section-head">
+          <div><p class="eyebrow dark">HOLOCENE–LGM COMPARISON</p><h2>Holocene–LGM proxy maps</h2></div>
+          <div class="holo-lgm-actions">
+            <button id="holo-lgm-fit" type="button" class="text-button">Fit both maps</button>
+            <button id="holo-lgm-download" class="download-button" disabled>Download paired comparison</button>
+          </div>
+        </div>
+        <p class="intro">Choose one proxy to display Holocene (0–4 ka BP) and LGM (19–23 ka BP) values in two maps, followed by a separate map of the paired Holocene–LGM change.</p>
+        <div id="holo-lgm-loading" class="loading">Loading the Holocene–LGM snapshot…</div>
+        <div id="holo-lgm-content" hidden>
+          <div id="holo-lgm-metrics" class="metrics"></div>
+          <div class="group-controls">
+            <label>Proxy category<select id="holo-lgm-category"></select></label>
+            <label>Proxy to compare<select id="holo-lgm-proxy"></select></label>
+          </div>
+          <p id="holo-lgm-description" class="group-description"></p>
+          <div class="holo-lgm-scale-row">
+            <div id="holo-lgm-legend" class="holo-lgm-legend" hidden>
+              <span id="holo-lgm-legend-min"></span>
+              <div class="holo-lgm-legend-scale" aria-hidden="true"></div>
+              <span id="holo-lgm-legend-max"></span>
+              <span id="holo-lgm-legend-unit" class="holo-lgm-legend-unit"></span>
+            </div>
+            <div class="holo-lgm-inline-scale-controls" aria-label="Holocene and LGM colour scale limits">
+              <label>Min <input id="holo-lgm-state-min" type="number" step="any" inputmode="decimal"></label>
+              <label>Max <input id="holo-lgm-state-max" type="number" step="any" inputmode="decimal"></label>
+              <button id="holo-lgm-state-apply" type="button" class="text-button">Apply</button>
+              <button id="holo-lgm-state-auto" type="button" class="text-button">Auto</button>
+            </div>
+          </div>
+          <p id="holo-lgm-state-colour-note" class="chart-count holo-lgm-scale-note" aria-live="polite">Holocene/LGM colour limits reset to Auto when the proxy changes.</p>
+          <div class="holo-lgm-map-grid">
+            <article class="panel group-map-panel holo-lgm-map-panel">
+              <div class="panel-heading">
+                <div><h3>Holocene</h3><p id="holo-lgm-holo-summary" aria-live="polite"></p></div>
+                <span class="chip">0–4 ka BP</span>
+              </div>
+              <div id="holo-lgm-holo-map" role="region" aria-label="Map of Holocene proxy values"></div>
+            </article>
+            <article class="panel group-map-panel holo-lgm-map-panel">
+              <div class="panel-heading">
+                <div><h3>LGM</h3><p id="holo-lgm-lgm-summary" aria-live="polite"></p></div>
+                <span class="chip">19–23 ka BP</span>
+              </div>
+              <div id="holo-lgm-lgm-map" role="region" aria-label="Map of LGM proxy values"></div>
+            </article>
+          </div>
+          <article class="panel group-map-panel holo-lgm-change-panel">
+            <div class="panel-heading">
+              <div><h3>Holocene–LGM change</h3><p id="holo-lgm-change-summary" aria-live="polite"></p></div>
+              <span class="chip">LGM − Holocene</span>
+            </div>
+            <div class="holo-lgm-scale-row">
+              <div id="holo-lgm-change-legend" class="holo-lgm-legend holo-lgm-change-legend" hidden>
+                <span id="holo-lgm-change-legend-min"></span>
+                <div class="holo-lgm-change-scale" aria-hidden="true"></div>
+                <span id="holo-lgm-change-legend-max"></span>
+                <span id="holo-lgm-change-legend-unit" class="holo-lgm-legend-unit"></span>
+              </div>
+              <div class="holo-lgm-inline-scale-controls" aria-label="Holocene to LGM change colour scale limits">
+                <label>Min <input id="holo-lgm-change-min" type="number" step="any" inputmode="decimal"></label>
+                <label>Max <input id="holo-lgm-change-max" type="number" step="any" inputmode="decimal"></label>
+                <button id="holo-lgm-change-apply" type="button" class="text-button">Apply</button>
+                <button id="holo-lgm-change-auto" type="button" class="text-button">Auto</button>
+              </div>
+            </div>
+            <p id="holo-lgm-change-colour-note" class="chart-count holo-lgm-scale-note" aria-live="polite">Change colour limits reset to Auto when the proxy changes.</p>
+            <div id="holo-lgm-change-map" role="region" aria-label="Map of paired Holocene to LGM proxy changes"></div>
+          </article>
+          <p class="group-method-note">The two upper maps show interval means and share one numerical colour scale. The change map uses strict pairs with the same Metadata_ID, proxy, unit and quantification. Change is calculated as LGM minus Holocene: positive values were higher during the LGM; negative values were lower during the LGM. Panning or zooming any map moves the others. Click a core to highlight it across all maps.</p>
+        </div>
       </section>
       <section id="holocene" class="view" hidden>
         <div class="section-head">
@@ -346,9 +419,9 @@
   <script src="./vendor/leaflet.js"></script>
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
-  <script src="./holocene-explorer.js?v=holocene-groups-5"></script>
-  <script src="./group-explorer.js?v=harmonization-v2-1"></script>
-  <script src="./site-comparison.js?v=core-comparison-2"></script>
-  <script src="./app.js?v=about-4"></script>
+  <script src="./holo-lgm-explorer.js?v=holo-lgm-merge-1"></script>
+  <script src="./group-explorer.js?v=holo-lgm-merge-1"></script>
+  <script src="./site-comparison.js?v=holo-lgm-merge-1"></script>
+  <script src="./app.js?v=holo-lgm-merge-1"></script>
 </body>
 </html>

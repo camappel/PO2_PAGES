@@ -160,3 +160,33 @@ footer{align-items:center}
 #glossary .glossary-semi{background:#fcf0db;color:#744617}
 #glossary .glossary-quantitative{background:#dff1e6;color:#245c3c}
 #glossary .glossary-complementary{background:#eceff1;color:#54666f}
+
+/* Paired Holocene and LGM maps */
+body[data-view="holo-lgm"] .hero{display:none}
+#holo-lgm{padding-top:28px}
+.holo-lgm-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.holo-lgm-actions .text-button{white-space:nowrap}
+.holo-lgm-scale-row{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin-bottom:8px}
+.holo-lgm-scale-row .holo-lgm-legend{margin-bottom:0}
+.holo-lgm-inline-scale-controls{display:flex;align-items:end;gap:7px 10px;flex-wrap:wrap;margin-left:auto}
+.holo-lgm-inline-scale-controls label{display:grid;gap:3px;color:#6b828d;font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.06em}
+.holo-lgm-inline-scale-controls input{width:105px;padding:6px 7px;border:1px solid #cedfe5;border-radius:6px;background:#f8fbfc;color:var(--ink);font-size:11px}
+.holo-lgm-inline-scale-controls input:disabled,.holo-lgm-inline-scale-controls button:disabled{opacity:.45;cursor:default}
+.holo-lgm-scale-note{margin:0 0 14px}
+.holo-lgm-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.holo-lgm-map-panel{padding:18px;overflow:hidden}
+.holo-lgm-map-panel .panel-heading{align-items:center;margin-bottom:12px}
+.holo-lgm-map-panel .chip{white-space:nowrap}
+#holo-lgm-holo-map,#holo-lgm-lgm-map{height:430px;border:1px solid #c4d9e0;border-radius:8px;background:#e4f0f5;z-index:0}
+.holo-lgm-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#567381;font-size:11px;font-weight:700}
+.holo-lgm-legend-scale{width:min(260px,45vw);height:9px;border-radius:20px;background:linear-gradient(90deg,#2b7098,#66b5b1,#e8a148)}
+.holo-lgm-legend-unit{font-weight:500;color:#79909b}
+.holo-lgm-change-panel{padding:18px;overflow:hidden;margin-bottom:18px}
+.holo-lgm-change-panel .panel-heading{align-items:center;margin-bottom:12px}
+#holo-lgm-change-map{height:470px;border:1px solid #c4d9e0;border-radius:8px;background:#e4f0f5;z-index:0}
+.holo-lgm-change-legend{margin:0 0 12px}
+.holo-lgm-change-scale{width:min(360px,55vw);height:9px;border-radius:20px;background:linear-gradient(90deg,#2b7098,#f3f1e8,#d9653b)}
+.holo-lgm-popup strong,.holo-lgm-popup small{display:block}
+.holo-lgm-popup small{color:#6f858e;font-size:10px;line-height:1.5;margin-top:3px}
+@media(max-width:1050px){.holo-lgm-map-grid{grid-template-columns:1fr}}
+@media(max-width:740px){.holo-lgm-actions{justify-content:flex-start}.holo-lgm-scale-row{align-items:flex-start}.holo-lgm-inline-scale-controls{margin-left:0;width:100%}.holo-lgm-inline-scale-controls label{flex:1}.holo-lgm-inline-scale-controls input{width:100%;min-width:90px}.holo-lgm-map-panel,.holo-lgm-change-panel{padding:14px}#holo-lgm-holo-map,#holo-lgm-lgm-map{height:330px}#holo-lgm-change-map{height:350px}.holo-lgm-legend{align-items:flex-start}.holo-lgm-legend-scale,.holo-lgm-change-scale{width:100%}}
