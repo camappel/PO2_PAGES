@@ -190,3 +190,74 @@ body[data-view="holo-lgm"] .hero{display:none}
 .holo-lgm-popup small{color:#6f858e;font-size:10px;line-height:1.5;margin-top:3px}
 @media(max-width:1050px){.holo-lgm-map-grid{grid-template-columns:1fr}}
 @media(max-width:740px){.holo-lgm-actions{justify-content:flex-start}.holo-lgm-scale-row{align-items:flex-start}.holo-lgm-inline-scale-controls{margin-left:0;width:100%}.holo-lgm-inline-scale-controls label{flex:1}.holo-lgm-inline-scale-controls input{width:100%;min-width:90px}.holo-lgm-map-panel,.holo-lgm-change-panel{padding:14px}#holo-lgm-holo-map,#holo-lgm-lgm-map{height:330px}#holo-lgm-change-map{height:350px}.holo-lgm-legend{align-items:flex-start}.holo-lgm-legend-scale,.holo-lgm-change-scale{width:100%}}
+
+#overview .coverage-panel .panel-heading {flex-wrap:wrap;align-items:center}
+#overview .coverage-panel .search {min-width:0;max-width:100%}
+#overview .coverage-panel table {min-width:420px}
+#overview #record-table table {min-width:590px}
+#records-by-core tbody th {
+  position:static;
+  background:transparent;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:650;
+  letter-spacing:normal;
+  text-transform:none;
+}
+.overview-source a {text-underline-offset:2px}
+.record-source-filter {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin-bottom:10px;
+  color:var(--muted);
+  font-size:12px;
+}
+.record-source-filter[hidden] {display:none}
+
+#age-chart {--age-axis-width:47px}
+.age-axis-title {color:var(--ink);font-size:11px;font-weight:650}
+.age-plot {
+  display:grid;
+  grid-template-columns:var(--age-axis-width) minmax(0,1fr);
+  height:190px;
+  margin:12px 9px 0 0;
+  position:relative;
+}
+.age-ticks {position:absolute;inset:0;pointer-events:none}
+.age-tick {
+  position:absolute;
+  left:var(--age-axis-width);
+  right:0;
+  border-top:1px solid var(--line);
+}
+.age-tick span {
+  position:absolute;
+  right:100%;
+  padding-right:7px;
+  transform:translateY(-50%);
+  color:var(--muted);
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+}
+.age-bars {
+  grid-column:2;
+  display:grid;
+  grid-template-columns:repeat(20,minmax(0,1fr));
+  border-left:1px solid #bed0d8;
+  border-bottom:1px solid #bed0d8;
+  position:relative;
+}
+.age-bin {display:flex;align-items:end;justify-content:center}
+.age-bin .age-bar {min-height:0;width:78%;border-radius:3px 3px 0 0;background:#5a9fb5}
+.age-bin:hover .age-bar {background:#256d96}
+.age-x-ticks {
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0 0 calc(var(--age-axis-width) - 3px);
+  color:var(--muted);
+  font-size:11px;
+}
+.age-x-title {text-align:center;margin:3px 0 0 var(--age-axis-width)}
+.age-coverage-note {margin:9px 0 0;color:var(--muted);font-size:11px}

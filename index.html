@@ -6,7 +6,7 @@
   <meta name="description" content="PO2 proxy collection explorer with harmonized sediment-core records and paired Holocene–LGM proxy maps.">
   <title>PO2 Proxy Explorer</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=holo-lgm-merge-1">
+  <link rel="stylesheet" href="./styles.css?v=overview-citations-4">
   <link rel="stylesheet" href="./vendor/leaflet.css">
 </head>
 <body>
@@ -37,32 +37,51 @@
       <section id="overview" class="view active" hidden>
         <div class="section-head"><div><p class="eyebrow dark">COLLECTION AT A GLANCE</p><h2>What has been compiled?</h2></div><span class="section-tag">Harmonized wide-format snapshot</span></div>
         <div id="metrics" class="metrics"></div>
-        <div class="grid-two">
-          <article class="panel"><div class="panel-heading"><div><h3>Proxy coverage</h3><p>Number of source records containing each measurement</p></div></div><div id="proxy-chart" class="bar-chart"></div></article>
-          <article class="panel"><div class="panel-heading"><div><h3>Age coverage</h3><p>Dated rows by 10 kyr interval; over 200 ka grouped</p></div></div><div id="age-chart" class="age-chart"></div></article>
-        </div>
-        <article class="panel coverage-panel"><div class="panel-heading"><div><h3>Records by core</h3><p>Search by core label or source workbook.</p></div><input id="record-search" class="search" type="search" placeholder="Search core or source" aria-label="Search core records"></div><div class="table-wrap"><table aria-label="Records by core"><thead><tr><th>Core / source</th><th>Dated rows</th><th>Age span</th><th>Measured proxies</th><th>Source</th></tr></thead><tbody id="record-rows"></tbody></table></div><div id="record-count" class="table-footer" aria-live="polite"></div></article>
         <article class="panel coverage-panel source-coverage-panel">
           <div class="panel-heading">
-            <div><h3>Records by source</h3><p>Each row shows a workbook and the cores it contributes.</p></div>
+            <div><h3>Records by source</h3><p>Core records can cite multiple sources.</p></div>
             <div class="source-coverage-controls">
-              <input id="source-workbook-search" class="search" type="search" placeholder="Search workbooks or cores" aria-label="Search workbooks or cores">
-              <label for="source-workbook-sort">Sort by</label>
-              <select id="source-workbook-sort">
-                <option value="name">Source name (A–Z)</option>
+              <input id="source-search" class="search" type="search" placeholder="Search source or core" aria-label="Search sources or core labels">
+              <label for="source-sort">Sort by</label>
+              <select id="source-sort">
+                <option value="name">Source (A–Z)</option>
                 <option value="cores">Most cores</option>
                 <option value="dated">Most dated rows</option>
               </select>
             </div>
           </div>
           <div class="table-wrap">
-            <table aria-label="Records by source workbook">
-              <thead><tr><th scope="col">Source workbook</th><th scope="col">Cores</th><th scope="col">Dated rows</th><th scope="col">Core records</th></tr></thead>
-              <tbody id="source-workbook-rows"></tbody>
+            <table aria-label="Records by source">
+              <thead><tr><th scope="col">Source</th><th scope="col">Linked cores</th><th scope="col">Dated rows in linked records</th><th scope="col" aria-label="Actions"></th></tr></thead>
+              <tbody id="source-rows"></tbody>
             </table>
           </div>
-          <div id="source-workbook-count" class="table-footer" aria-live="polite"></div>
+          <div id="source-count" class="table-footer" aria-live="polite"></div>
         </article>
+        <article class="panel coverage-panel" id="records-by-core">
+          <div class="panel-heading">
+            <h3>Records by core</h3>
+            <input id="record-search" class="search" type="search" placeholder="Search core or source" aria-label="Search core records">
+          </div>
+          <div id="record-source-filter" class="record-source-filter" hidden>
+            <span id="record-source-label"></span>
+            <button id="record-source-clear" class="text-button" type="button">Clear source filter</button>
+          </div>
+          <div class="table-wrap" id="record-table">
+            <table aria-label="Records by core">
+              <thead><tr><th scope="col">Core</th><th scope="col">Source</th><th scope="col">Dated rows</th><th scope="col">Age span</th><th scope="col">Measured proxies</th><th scope="col">Data link</th></tr></thead>
+              <tbody id="record-rows"></tbody>
+            </table>
+          </div>
+          <div id="record-count" class="table-footer" aria-live="polite"></div>
+        </article>
+        <div class="grid-two">
+          <article class="panel"><div class="panel-heading"><div><h3>Proxy coverage</h3><p>Number of core–source records containing each measurement</p></div></div><div id="proxy-chart" class="bar-chart"></div></article>
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Age coverage</h3><p>Dated rows per 10,000-year interval</p></div></div>
+            <div id="age-chart"></div>
+          </article>
+        </div>
       </section>
       <section id="holo-lgm" class="view" hidden>
         <div class="section-head">
@@ -420,8 +439,8 @@
   <script src="./vendor/plotly-basic.min.js"></script>
   <script src="./land.js"></script>
   <script src="./holo-lgm-explorer.js?v=holo-lgm-merge-1"></script>
-  <script src="./group-explorer.js?v=holo-lgm-merge-1"></script>
+  <script src="./group-explorer.js?v=populated-groups-1"></script>
   <script src="./site-comparison.js?v=holo-lgm-merge-1"></script>
-  <script src="./app.js?v=holo-lgm-merge-1"></script>
+  <script src="./app.js?v=overview-citations-5"></script>
 </body>
 </html>

@@ -109,9 +109,9 @@ function initGroupExplorer() {
     }
   }
   const populated = new Set(groupIndex.map(entry => entry.groupId));
-  groupChoices = (dataset.borderGroups || []).slice();
+  groupChoices = (dataset.borderGroups || []).filter(group => populated.has(group.id));
   if (!groupChoices.some(group => group.id === groupId)) {
-    groupId = groupChoices.find(group => populated.has(group.id))?.id || groupChoices[0]?.id || '';
+    groupId = groupChoices[0]?.id || '';
   }
   $('#group-select').innerHTML = groupChoices.map(group => `<option value="${esc(group.id)}">${esc(group.label)}</option>`).join('');
   $('#group-select').value = groupId;
