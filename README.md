@@ -31,6 +31,11 @@ held off the map.
 
 ## Hosting and updating
 
+For local development, edit this checkout and run `python3 scripts/serve_local.py`
+from its root. Open <http://127.0.0.1:8765/github-pages/>. The preview serves
+the files in this checkout directly. Old `/PO2-prototype.html` bookmarks open
+the same dashboard and keep the selected tab.
+
 This is a static site. Publish main from /(root) in GitHub Settings → Pages.
 The account's existing custom domain gives https://appel.co.uk/PO2_PAGES/.
 Scripts, libraries and fallback coastline assets are local. The proxy-group map
